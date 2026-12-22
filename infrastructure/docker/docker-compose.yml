@@ -1,0 +1,72 @@
+# Infraestructura de desarrollo de OpenBum (PostgreSQL Multi-DB).
+#
+# Levanta la Control Database y dos Storage Nodes locales. Los puertos siguen la
+# convención de docs/development/entorno-desarrollo.md:
+#   - openbum-control   -> 55430
+#   - openbum-node-1    -> 55431
+#   - openbum-node-2    -> 55432
+#
+#   docker compose -f infrastructure/docker/docker-compose.yml up -d
+
+name: openbum
+
+services:
+  control:
+    image: postgres:16-alpine
+    container_name: openbum-control
+    environment:
+      POSTGRES_USER: openbum
+      POSTGRES_PASSWORD: openbum
+      POSTGRES_DB: openbum_control
+    ports:
+      - "55430:5432"
+    volumes:
+      - openbum-control-data:/var/lib/postgresql/data
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openbum -d openbum_control"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  node-1:
+    image: postgres:16-alpine
+    container_name: openbum-node-1
+    environment:
+      POSTGRES_USER: openbum
+      POSTGRES_PASSWORD: openbum
+      POSTGRES_DB: openbum_node_1
+    ports:
+      - "55431:5432"
+    volumes:
+      - openbum-node-1-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openbum -d openbum_node_1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  node-2:
+    image: postgres:16-alpine
+    container_name: openbum-node-2
+    environment:
+      POSTGRES_USER: openbum
+      POSTGRES_PASSWORD: openbum
+      POSTGRES_DB: openbum_node_2
+    ports:
+      - "55432:5432"
+    volumes:
+      - openbum-node-2-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openbum -d openbum_node_2"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  openbum-control-data:
+  openbum-node-1-data:
+  openbum-node-2-data:

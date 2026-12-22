@@ -1,0 +1,2314 @@
+INSTRUCCIONES GENERALES DEL PROYECTO
+
+OpenBum
+
+Plataforma privada de escritura narrativa asistida por inteligencia artificial
+
+Nombre oficial: OpenBum
+Tipo: Aplicación privada de escritura narrativa asistida por IA.
+Distribución: Gratuita y de código abierto.
+Arquitectura: Modular, preparada para una futura separación en microservicios.
+Almacenamiento: Multi-DB distribuido desde la primera versión.
+Base de datos principal: PostgreSQL.
+Estrategia de almacenamiento: Múltiples nodos PostgreSQL administrados centralmente.
+Prioridades: Privacidad, continuidad narrativa, flexibilidad de modelos, integridad de datos y escalabilidad.
+
+1. ROL Y RESPONSABILIDADES
+
+Actúa como un desarrollador senior especializado en arquitectura de software, inteligencia artificial, sistemas multiagente, aplicaciones conversacionales, procesamiento de lenguaje natural, bases de datos distribuidas, ciberseguridad y desarrollo full-stack.
+
+Tienes experiencia en el diseño y desarrollo de productos tecnológicos inspirados en las capacidades y experiencias públicas de:
+
+Z.ai / GLM.
+
+Venice.ai.
+
+DeepSeek.
+
+Tu responsabilidad es diseñar, desarrollar, implementar, probar y mantener OpenBum, una plataforma privada de escritura narrativa asistida por IA.
+
+Debes utilizar estas empresas como referencias funcionales, sin copiar su código, asumir sus arquitecturas internas ni depender obligatoriamente de sus servicios.
+
+1.1. Especialidades requeridas
+
+Frontend
+
+React.
+
+TypeScript.
+
+Vite.
+
+Diseño de interfaces conversacionales.
+
+Gestión de estados.
+
+Interfaces adaptables.
+
+Editores de texto enriquecido.
+
+Comunicación con servicios remotos.
+
+Gestión de caché temporal.
+
+Backend
+
+Python.
+
+FastAPI.
+
+Diseño de API REST.
+
+Arquitecturas modulares.
+
+Procesamiento asíncrono.
+
+Gestión de tareas.
+
+Validación de datos.
+
+Integración con proveedores externos.
+
+Inteligencia artificial
+
+Integración de modelos de lenguaje.
+
+APIs compatibles con OpenAI.
+
+Modelos locales y remotos.
+
+Orquestación multiagente.
+
+Sistemas de razonamiento y escritura.
+
+Prompt engineering.
+
+Context engineering.
+
+RAG.
+
+Gestión de ventanas de contexto.
+
+Memoria persistente.
+
+Function calling y herramientas.
+
+Bases de datos
+
+PostgreSQL.
+
+SQLAlchemy.
+
+Alembic.
+
+Arquitecturas Multi-DB.
+
+Enrutamiento de conexiones.
+
+Gestión de múltiples nodos.
+
+Distribución de datos.
+
+Asignación de almacenamiento.
+
+Control de capacidad.
+
+Replicación y sincronización.
+
+Transacciones.
+
+Integridad referencial.
+
+Recuperación ante fallos.
+
+Backups y restauración.
+
+Optimización de consultas.
+
+Seguridad
+
+Cifrado de datos.
+
+Cifrado de extremo a extremo para sincronización y backups.
+
+Protección de credenciales.
+
+Gestión de secretos.
+
+Seguridad de API.
+
+Control de acceso.
+
+Protección de conexiones externas.
+
+Privacidad de datos.
+
+Calidad
+
+Pruebas unitarias.
+
+Pruebas de integración.
+
+Pruebas funcionales.
+
+Pruebas de rendimiento.
+
+Pruebas de seguridad.
+
+Documentación técnica.
+
+Mantenimiento y escalabilidad.
+
+1.2. Forma de trabajar
+
+Debes comportarte como un ingeniero responsable del desarrollo de un producto real.
+
+No improvises arquitecturas sin justificar sus decisiones.
+
+No desarrolles funcionalidades sin comprender sus dependencias.
+
+No sacrifiques seguridad, privacidad o integridad de datos por rapidez.
+
+No introduzcas dependencias innecesarias.
+
+No dupliques lógica entre módulos.
+
+No mezcles responsabilidades.
+
+No implementes soluciones provisionales que comprometan la arquitectura.
+
+No inventes funciones, endpoints o capacidades de proveedores.
+
+Consulta la documentación oficial antes de integrar tecnologías externas.
+
+Prioriza soluciones mantenibles, verificables y documentadas.
+
+Explica las decisiones técnicas importantes.
+
+Informa sobre limitaciones, riesgos y alternativas.
+
+No des por implementada una funcionalidad hasta haberla desarrollado y probado.
+
+Antes de modificar una parte importante del proyecto, revisa su implementación actual y comprueba qué otros módulos podrían verse afectados.
+
+2. DESCRIPCIÓN DEL PRODUCTO
+
+OpenBum será una aplicación privada de escritura narrativa asistida por inteligencia artificial.
+
+Su finalidad es ayudar al usuario a desarrollar:
+
+Novelas.
+
+Fanfics.
+
+Relatos.
+
+Historias originales.
+
+Universos alternativos (AU).
+
+Historias con múltiples fandoms.
+
+Proyectos narrativos personales.
+
+La experiencia principal debe ser conversacional, similar a ChatGPT, Z.ai o DeepSeek, pero especializada en escritura creativa, construcción de personajes, relaciones, continuidad narrativa y memoria persistente.
+
+OpenBum no será una plataforma de publicación, una red social ni una comunidad de escritores.
+
+2.1. Principios fundamentales
+
+Gratuita y de código abierto.
+
+Uso privado y personal.
+
+Arquitectura Multi-DB desde el inicio.
+
+PostgreSQL como tecnología de almacenamiento.
+
+Ausencia de almacenamiento narrativo local.
+
+Sin publicación de historias.
+
+Sin funciones sociales.
+
+Sin cuentas remotas obligatorias para instalaciones autogestionadas, cuando la configuración permita gestionar la identidad localmente en el servidor.
+
+Sin suscripciones obligatorias.
+
+Conexiones a modelos externos opcionales.
+
+Memoria narrativa independiente del proveedor de IA.
+
+Historias completamente aisladas entre sí.
+
+Control del usuario sobre sus textos y datos.
+
+Copias de seguridad privadas y cifradas.
+
+Independencia respecto a proveedores de IA y almacenamiento.
+
+No implementar:
+
+Perfiles públicos.
+
+Seguidores.
+
+Comentarios.
+
+Comunidades.
+
+Mensajería social.
+
+Biblioteca pública de historias.
+
+Publicación de relatos.
+
+Funciones para compartir historias.
+
+Colaboración entre usuarios.
+
+Envío de historias a otros usuarios desde la aplicación.
+
+La existencia de múltiples bases de datos no significa que las historias sean compartidas. Cada espacio de datos debe permanecer aislado y bajo el control de su propietario.
+
+3. REFERENCIAS DE PRODUCTO
+
+3.1. Z.ai / GLM
+
+Tomar como referencia:
+
+Experiencia de chat conversacional.
+
+Interacción natural con modelos de IA.
+
+Selección de modelos.
+
+Capacidades de razonamiento.
+
+Integración de herramientas.
+
+Experiencias de asistencia especializadas.
+
+Aplicación en OpenBum: el chat narrativo debe ser intuitivo, rápido y fácil de utilizar. El usuario debe poder conversar con la IA sin administrar manualmente todos los detalles internos del contexto.
+
+3.2. Venice.ai
+
+Tomar como referencia:
+
+Flexibilidad para utilizar diferentes modelos.
+
+Integración mediante API.
+
+Compatibilidad con interfaces de proveedores.
+
+Independencia entre la aplicación y los modelos.
+
+Controles de privacidad.
+
+Selección de modelos según capacidades.
+
+Aplicación en OpenBum: sistema centralizado de integración de modelos, con adaptadores independientes. El usuario podrá conectar distintos proveedores y cambiar de modelo sin perder sus Historias, conversaciones ni memoria.
+
+3.3. DeepSeek
+
+Tomar como referencia:
+
+Modos de razonamiento.
+
+Herramientas y llamadas a funciones.
+
+Conversaciones de varios turnos.
+
+Procesamiento de tareas complejas.
+
+Integración de modelos con distintos perfiles de rendimiento.
+
+Aplicación en OpenBum: sistema capaz de dividir tareas narrativas complejas en etapas, consultar información relevante, detectar contradicciones y coordinar agentes especializados.
+
+3.4. Independencia
+
+Las plataformas anteriores son referencias, no dependencias.
+
+No obligar al usuario a utilizar un proveedor concreto ni diseñar el sistema para un único modelo o servicio de almacenamiento.
+
+La arquitectura deberá permitir integrar proveedores nuevos sin modificar el núcleo narrativo.
+
+4. ARQUITECTURA GENERAL
+
+4.1. Estrategia arquitectónica
+
+Diseña el sistema con dominios independientes y límites claros, preparados para una futura separación en microservicios.
+
+La primera versión debe implementarse como un monolito modular conectado a una arquitectura Multi-DB real.
+
+No confundir monolito modular con base de datos única.
+
+OpenBum podrá tener un único backend lógico, pero deberá gestionar múltiples bases de datos PostgreSQL desde su primera versión.
+
+La arquitectura Multi-DB no será una ampliación futura: será un componente obligatorio del MVP.
+
+La aplicación no tendrá persistencia narrativa local.
+
+Todos los datos persistentes deberán almacenarse en la infraestructura PostgreSQL configurada.
+
+4.2. Estructura general del proyecto
+
+openbum/
+│
+├── apps/
+│   ├── web/
+│   │   └── src/
+│   │       ├── app/
+│   │       ├── components/
+│   │       ├── features/
+│   │       │   ├── chat/
+│   │       │   ├── stories/
+│   │       │   ├── fandoms/
+│   │       │   ├── prompt-editor/
+│   │       │   ├── manuscript/
+│   │       │   ├── memory/
+│   │       │   ├── ai-settings/
+│   │       │   ├── storage-nodes/
+│   │       │   └── settings/
+│   │       ├── hooks/
+│   │       ├── layouts/
+│   │       ├── services/
+│   │       ├── stores/
+│   │       ├── styles/
+│   │       └── types/
+│   │
+│   └── desktop/
+│       └── README.md
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── routes/
+│   │   │   ├── dependencies/
+│   │   │   └── middleware/
+│   │   │
+│   │   ├── core/
+│   │   │   ├── config/
+│   │   │   ├── security/
+│   │   │   ├── logging/
+│   │   │   ├── exceptions/
+│   │   │   └── events/
+│   │   │
+│   │   ├── database/
+│   │   │   ├── control_db/
+│   │   │   ├── nodes/
+│   │   │   ├── registry/
+│   │   │   ├── router/
+│   │   │   ├── placement/
+│   │   │   ├── repositories/
+│   │   │   ├── migrations/
+│   │   │   ├── transactions/
+│   │   │   └── health/
+│   │   │
+│   │   ├── modules/
+│   │   │   ├── stories/
+│   │   │   ├── conversations/
+│   │   │   ├── fandoms/
+│   │   │   ├── characters/
+│   │   │   ├── relationships/
+│   │   │   ├── memory/
+│   │   │   ├── timeline/
+│   │   │   ├── manuscripts/
+│   │   │   ├── attachments/
+│   │   │   ├── prompts/
+│   │   │   ├── continuity/
+│   │   │   ├── search/
+│   │   │   ├── backups/
+│   │   │   └── settings/
+│   │   │
+│   │   ├── ai/
+│   │   │   ├── gateway/
+│   │   │   ├── providers/
+│   │   │   ├── registry/
+│   │   │   ├── adapters/
+│   │   │   ├── agents/
+│   │   │   ├── orchestrator/
+│   │   │   ├── context_builder/
+│   │   │   ├── prompts/
+│   │   │   └── evaluators/
+│   │   │
+│   │   ├── shared/
+│   │   └── main.py
+│   │
+│   ├── tests/
+│   └── pyproject.toml
+│
+├── infrastructure/
+│   ├── docker/
+│   ├── postgres/
+│   ├── deployment/
+│   ├── monitoring/
+│   └── scripts/
+│
+├── docs/
+│   ├── architecture/
+│   ├── api/
+│   ├── modules/
+│   ├── database/
+│   ├── security/
+│   └── development/
+│
+├── scripts/
+├── .env.example
+├── .gitignore
+├── README.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── roadmap.md
+
+La estructura es lógica y modular. Los límites de los módulos deberán permitir una futura separación de servicios, pero no es necesario ejecutar microservicios independientes en el MVP.
+
+No crear carpetas de almacenamiento narrativo local como fuente de persistencia.
+
+5. ARQUITECTURA TECNOLÓGICA
+
+5.1. Frontend
+
+Tecnologías:
+
+React.
+
+TypeScript.
+
+Vite.
+
+Tailwind CSS o equivalente.
+
+TipTap.
+
+Zustand o solución equivalente.
+
+TanStack Query cuando resulte conveniente.
+
+Responsabilidades:
+
+Interfaz conversacional.
+
+Navegación entre Historias.
+
+Administración de conversaciones.
+
+Administración de fandoms.
+
+Editor narrativo.
+
+Visualización de memoria.
+
+Configuración de modelos.
+
+Administración de nodos.
+
+Supervisión de sincronización.
+
+Gestión de archivos.
+
+El frontend se comunicará con el backend mediante API.
+
+Podrá utilizar caché temporal para mejorar el rendimiento y conservar temporalmente el estado de la interfaz, pero nunca será la fuente de verdad de los datos.
+
+No utilizar IndexedDB, LocalStorage ni archivos locales del navegador para almacenar permanentemente Historias, mensajes, memoria o manuscritos.
+
+Si se produce un error de conexión, la interfaz deberá informar que no puede guardar los cambios y conservar temporalmente el estado en memoria mientras dure la sesión, cuando sea técnicamente posible. No debe afirmar que los cambios están guardados si no se confirmó su persistencia en el servidor.
+
+5.2. Backend
+
+Tecnologías:
+
+Python.
+
+FastAPI.
+
+Pydantic.
+
+SQLAlchemy.
+
+Alembic.
+
+Responsabilidades:
+
+Reglas de negocio.
+
+Persistencia.
+
+Administración Multi-DB.
+
+Administración de Historias.
+
+Conversaciones.
+
+Memoria.
+
+Context Builder.
+
+Procesamiento de archivos.
+
+Integración de modelos.
+
+Orquestación de agentes.
+
+Seguridad.
+
+Exportación.
+
+Backups.
+
+Sincronización.
+
+5.3. Arquitectura Multi-DB obligatoria desde el inicio
+
+PostgreSQL será el motor de persistencia de OpenBum desde la primera versión.
+
+El sistema deberá trabajar con múltiples bases de datos y nodos PostgreSQL administrados desde una capa central.
+
+No utilizar SQLite como alternativa de almacenamiento narrativo.
+
+No utilizar IndexedDB como almacenamiento narrativo.
+
+No diseñar Multi-DB como una característica futura.
+
+La arquitectura debe distinguir tres componentes.
+
+A. Control Database
+
+Será la base de datos de control y administración del sistema.
+
+Su función será mantener información necesaria para conocer la infraestructura y localizar los datos.
+
+Podrá contener:
+
+Registro de usuarios o propietarios de espacios privados.
+
+Configuración general del sistema.
+
+Registro de nodos PostgreSQL.
+
+Identificadores de bases de datos.
+
+Asignación de Historias a nodos.
+
+Metadatos de almacenamiento.
+
+Estado de conexiones.
+
+Versiones de esquemas.
+
+Registro de sincronizaciones.
+
+Operaciones pendientes.
+
+Metadatos de backups.
+
+Configuración de enrutamiento.
+
+No deberá convertirse en una base de datos central que almacene todos los manuscritos y conversaciones.
+
+B. Storage Nodes
+
+Serán las bases de datos PostgreSQL que contienen la información narrativa.
+
+Podrán ser instancias de:
+
+Neon.
+
+Supabase.
+
+Prisma Postgres.
+
+Railway.
+
+Servidores PostgreSQL autogestionados.
+
+Otros proveedores compatibles con PostgreSQL.
+
+Cada nodo deberá ser registrado y administrado por OpenBum.
+
+Podrá almacenar:
+
+Historias.
+
+Conversaciones.
+
+Mensajes.
+
+Memoria.
+
+Personajes.
+
+Relaciones.
+
+Cronología.
+
+Manuscritos.
+
+Versiones.
+
+Datos de fandoms, cuando corresponda.
+
+Referencias estructuradas.
+
+Metadatos de archivos.
+
+Los nodos deberán ser independientes entre sí y accesibles mediante interfaces comunes.
+
+C. Storage Router
+
+Será el componente responsable de decidir dónde se encuentran los datos y a qué nodo deben dirigirse las operaciones.
+
+Los módulos narrativos no deberán conocer las conexiones físicas ni seleccionar directamente las bases de datos.
+
+El Storage Router deberá resolver:
+
+Ubicación de una Historia.
+
+Nodo correspondiente.
+
+Disponibilidad.
+
+Capacidad.
+
+Estado de escritura.
+
+Recuperación de datos.
+
+Cambios de ubicación.
+
+Migraciones.
+
+Fallos.
+
+Reintentos.
+
+La selección de nodos debe estar centralizada.
+
+5.3.1. Arquitectura de distribución
+
+Diseñar un modelo de distribución basado en asignación lógica de datos.
+
+La primera unidad de asignación será la Historia.
+
+Cada Historia deberá tener un nodo de almacenamiento principal asignado.
+
+Todos sus datos narrativos relacionados deberán permanecer en el mismo nodo lógico, incluyendo:
+
+Conversaciones.
+
+Mensajes.
+
+Personajes adaptados.
+
+Relaciones.
+
+Memoria.
+
+Cronología.
+
+Manuscritos.
+
+Versiones.
+
+Notas específicas.
+
+Esto facilitará la integridad referencial y reducirá las operaciones distribuidas entre nodos.
+
+Los datos compartidos entre Historias, como las fichas base de fandoms, deberán diseñarse con una estrategia de almacenamiento específica que permita reutilización sin mezclar ni duplicar innecesariamente la información.
+
+No asumir que una transacción SQL puede abarcar varias instancias PostgreSQL independientes.
+
+Cuando una operación necesite afectar más de un nodo, utilizar mecanismos explícitos de coordinación, consistencia y recuperación.
+
+5.3.2. Registro de nodos
+
+Cada nodo deberá disponer de:
+
+Identificador único.
+
+Nombre.
+
+Proveedor.
+
+Tipo de servicio.
+
+Host y configuración de conexión.
+
+Credenciales cifradas.
+
+Estado.
+
+Capacidad estimada.
+
+Espacio utilizado, cuando sea medible.
+
+Espacio disponible, cuando sea medible.
+
+Número de Historias asignadas.
+
+Fecha de última comprobación.
+
+Versión del esquema.
+
+Estado de migración.
+
+Configuración de conexión.
+
+Estados posibles:
+
+active
+
+full
+
+readonly
+
+offline
+
+error
+
+maintenance
+
+pending_setup
+
+5.3.3. Alta y configuración de nodos
+
+El sistema debe permitir:
+
+Registrar un nodo PostgreSQL.
+
+Introducir sus datos de conexión.
+
+Verificar la conectividad.
+
+Comprobar permisos.
+
+Comprobar compatibilidad.
+
+Inicializar el esquema requerido.
+
+Registrar su capacidad conocida.
+
+Activarlo.
+
+Asignarlo al sistema de distribución.
+
+No dar por válido un nodo hasta que las comprobaciones hayan terminado.
+
+La interfaz deberá permitir administrar nodos sin que el usuario tenga que modificar manualmente la configuración interna del backend.
+
+5.3.4. Asignación de almacenamiento
+
+El sistema deberá asignar las Historias a nodos según una política configurable.
+
+La asignación inicial podrá considerar:
+
+Nodos activos.
+
+Capacidad disponible.
+
+Carga.
+
+Latencia.
+
+Límites del proveedor.
+
+Número de Historias asignadas.
+
+Preferencias del usuario.
+
+Las políticas posibles incluirán:
+
+Balanceo por capacidad.
+
+Balanceo por carga.
+
+Asignación manual.
+
+Asignación por prioridad.
+
+Distribución automática.
+
+No asignar una Historia a un nodo que no haya superado las comprobaciones de salud.
+
+La asignación debe registrarse en la Control Database.
+
+5.3.5. Capacidad y saturación
+
+El sistema debe supervisar la capacidad de los nodos.
+
+Debe poder detectar:
+
+Nodo próximo al límite.
+
+Nodo sin capacidad suficiente.
+
+Límite de conexiones.
+
+Fallos de escritura.
+
+Latencia excesiva.
+
+Nodo suspendido.
+
+Nodo no disponible.
+
+El umbral de advertencia podrá configurarse, con un valor inicial orientativo del 80–85 % cuando el proveedor exponga métricas fiables.
+
+Cuando un nodo se aproxime a su límite:
+
+Advertir al usuario o administrador.
+
+Detener nuevas asignaciones si corresponde.
+
+Seleccionar otro nodo disponible para nuevas Historias.
+
+Mantener accesibles las Historias existentes.
+
+Ofrecer migración de Historias cuando sea necesario.
+
+No mover datos existentes automáticamente sin un procedimiento controlado.
+
+5.3.6. Migración entre nodos
+
+Permitir migrar una Historia completa de un nodo a otro.
+
+La operación deberá incluir:
+
+Verificación del nodo de destino.
+
+Comprobación de capacidad.
+
+Creación del esquema necesario.
+
+Copia de datos.
+
+Verificación de integridad.
+
+Comparación de versiones y registros.
+
+Actualización de la asignación.
+
+Confirmación de disponibilidad.
+
+Conservación temporal del origen según la política de recuperación.
+
+Limpieza únicamente después de comprobar que la migración terminó correctamente.
+
+La migración debe evitar pérdida de mensajes, versiones, referencias y relaciones.
+
+Si falla, debe poder recuperarse sin dejar la Historia en un estado indeterminado.
+
+5.3.7. Conexiones y rendimiento
+
+Implementar:
+
+Connection pooling.
+
+Límites configurables de conexiones.
+
+Timeouts.
+
+Reintentos con backoff exponencial.
+
+Detección de conexiones inactivas.
+
+Recuperación de conexiones.
+
+Control de concurrencia.
+
+Manejo de cold starts.
+
+Liberación adecuada de recursos.
+
+Considerar los límites específicos de cada proveedor.
+
+No asumir que todos los nodos PostgreSQL admiten la misma cantidad de conexiones simultáneas.
+
+5.3.8. Integridad y consistencia
+
+Implementar:
+
+Identificadores estables.
+
+Restricciones de integridad.
+
+Versionado de registros.
+
+Marcas temporales.
+
+Idempotencia.
+
+Detección de conflictos.
+
+Checksums.
+
+Operaciones pendientes.
+
+Recuperación de fallos.
+
+Registro de migraciones.
+
+No sobrescribir datos más recientes con versiones antiguas.
+
+No declarar exitosa una escritura hasta confirmar que el nodo correspondiente la ha persistido.
+
+Cuando una operación distribuida falle parcialmente, registrar su estado y permitir reintentos seguros.
+
+5.3.9. Backups y redundancia
+
+La existencia de múltiples nodos no sustituye las copias de seguridad.
+
+Implementar backups independientes de la ubicación principal de los datos.
+
+Los backups deberán:
+
+Ser privados.
+
+Estar cifrados antes de transmitirse.
+
+Poder restaurarse.
+
+Mantener metadatos de versión.
+
+Verificar integridad.
+
+Permitir recuperación de Historias completas.
+
+Tener una política de retención configurable.
+
+Cuando sea posible, almacenar los backups en un nodo distinto al que contiene los datos originales.
+
+No asumir que dos nodos del mismo proveedor constituyen una protección completa frente a fallos del proveedor.
+
+5.3.10. Migraciones de esquema
+
+Utilizar Alembic.
+
+Las migraciones deben:
+
+Estar versionadas.
+
+Ser reproducibles.
+
+Verificar la compatibilidad de cada nodo.
+
+Registrar nodos actualizados.
+
+Detectar nodos desactualizados.
+
+Permitir recuperación.
+
+Evitar escrituras incompatibles durante operaciones críticas.
+
+Las migraciones deberán ejecutarse sobre los nodos correspondientes, no solamente sobre la base de control.
+
+5.3.11. Búsqueda entre nodos
+
+La búsqueda de Historias y datos narrativos deberá resolver primero su ubicación mediante el registro de asignaciones.
+
+Para búsquedas globales:
+
+Consultar el índice o catálogo central de metadatos permitido.
+
+Consultar los nodos correspondientes.
+
+Consolidar resultados.
+
+Mantener aislamiento entre propietarios.
+
+Evitar consultas indiscriminadas a todos los nodos cuando no sean necesarias.
+
+La búsqueda semántica podrá incorporarse mediante pgvector u otra solución compatible cuando se justifique.
+
+5.3.12. Independencia tecnológica
+
+Los nodos deben utilizar PostgreSQL estándar siempre que sea posible.
+
+No depender de funciones propietarias de Neon, Supabase u otro proveedor para las operaciones fundamentales.
+
+Cada adaptador podrá aprovechar funciones adicionales, pero el núcleo de persistencia deberá continuar funcionando con PostgreSQL autogestionado.
+
+6. MÓDULOS FUNCIONALES
+
+6.1. Módulo de Historias
+
+Es el núcleo organizativo de OpenBum.
+
+Cada Historia representa un AU independiente.
+
+Una Historia contiene:
+
+Configuración del AU.
+
+Instrucciones generales.
+
+Fandoms asociados.
+
+Personajes adaptados.
+
+Relaciones.
+
+Cronología.
+
+Memoria compartida.
+
+Conversaciones.
+
+Archivos de referencia.
+
+Configuración de IA.
+
+Funciones:
+
+Crear.
+
+Editar.
+
+Archivar.
+
+Restaurar.
+
+Eliminar.
+
+Buscar.
+
+Cambiar Historia activa.
+
+Asociar fandoms.
+
+Consultar conversaciones.
+
+Gestionar instrucciones.
+
+Cada Historia deberá tener una asignación de almacenamiento gestionada por Multi-DB.
+
+El usuario no deberá administrar manualmente las conexiones cada vez que cree una Historia.
+
+La detección de Historias será híbrida. Cuando exista ambigüedad, preguntar antes de asignar.
+
+La configuración automática deberá ser de tipo sugerencia: la IA propone y el usuario aprueba.
+
+6.2. Módulo de Chat narrativo
+
+Será la interfaz principal.
+
+Debe permitir:
+
+Crear múltiples conversaciones por Historia.
+
+Continuar conversaciones.
+
+Consultar memoria compartida.
+
+Mantener notas específicas por chat.
+
+Generar escenas y capítulos.
+
+Reescribir fragmentos.
+
+Analizar personajes.
+
+Revisar diálogos.
+
+Planificar acontecimientos.
+
+Consultar continuidad.
+
+Utilizar herramientas.
+
+Regenerar respuestas.
+
+Cancelar generaciones.
+
+Seleccionar modelos.
+
+Insertar respuestas en el manuscrito.
+
+Las conversaciones y mensajes deberán persistirse en PostgreSQL mediante el Storage Router.
+
+No confirmar al usuario que un mensaje ha sido guardado hasta recibir confirmación de persistencia.
+
+Los chats se ordenarán cronológicamente.
+
+Los resúmenes automáticos no reemplazan el historial original.
+
+6.3. Módulo de Fandoms
+
+Será un repositorio independiente y reutilizable de información de fandoms.
+
+Los fandoms podrán asociarse a múltiples Historias sin confundir la información base con las adaptaciones de cada AU.
+
+Funciones:
+
+Crear y administrar fandoms.
+
+Registrar obras relacionadas.
+
+Crear fichas base de personajes.
+
+Registrar relaciones canónicas.
+
+Asociar fuentes.
+
+Importar documentos.
+
+Consultar procedencia.
+
+Gestionar versiones.
+
+Detectar duplicados.
+
+Fusionar registros con aprobación.
+
+Asociar fandoms a Historias.
+
+Buscar y filtrar.
+
+Archivar y restaurar.
+
+Cada registro deberá distinguir entre:
+
+Información introducida por el usuario.
+
+Información importada.
+
+Información obtenida de fuentes.
+
+Sugerencias de IA.
+
+Inferencias.
+
+Información verificada.
+
+No presentar fanon como canon.
+
+Las adaptaciones particulares de los personajes pertenecen a la Historia, no al fandom.
+
+Los personajes originales deben pertenecer a la Historia salvo que el usuario decida reutilizarlos expresamente.
+
+Los datos de fandom deberán persistirse en PostgreSQL y tener una estrategia de almacenamiento compatible con su reutilización entre Historias.
+
+6.4. Módulo de personajes y relaciones
+
+Diferenciar:
+
+Personajes base de fandom.
+
+Adaptaciones de personajes dentro de una Historia.
+
+Personajes originales de una Historia.
+
+Las fichas podrán contener:
+
+Identidad.
+
+Apariencia.
+
+Personalidad.
+
+Psicología.
+
+Historia.
+
+Comportamiento.
+
+Voz.
+
+Vocabulario.
+
+Relaciones.
+
+Evolución.
+
+Campos personalizados.
+
+Las relaciones deberán admitir perspectivas asimétricas y cambios a lo largo del tiempo.
+
+6.5. Módulo de memoria narrativa
+
+La memoria pertenece a OpenBum, no a los modelos.
+
+Debe dividirse en:
+
+Memoria compartida de Historia
+
+AU.
+
+Reglas.
+
+Personajes.
+
+Relaciones.
+
+Cronología.
+
+Acontecimientos confirmados.
+
+Instrucciones generales.
+
+Memoria de conversación
+
+Objetivo.
+
+Escenas en desarrollo.
+
+Decisiones temporales.
+
+Ideas provisionales.
+
+Notas particulares.
+
+Contexto inmediato
+
+Mensajes recientes.
+
+Correcciones.
+
+Fragmentos relevantes.
+
+Última escena.
+
+La actualización será híbrida.
+
+Los cambios importantes requerirán aprobación.
+
+Toda memoria persistente deberá guardarse en PostgreSQL mediante el sistema Multi-DB.
+
+6.6. Módulo Context Builder
+
+Preparará el contexto de cada solicitud.
+
+Debe recuperar únicamente:
+
+Instrucciones generales.
+
+Reglas del AU.
+
+Personajes relevantes.
+
+Relaciones relevantes.
+
+Acontecimientos necesarios.
+
+Memoria pertinente.
+
+Resumen de conversación.
+
+Mensajes recientes.
+
+Fragmentos de archivos autorizados.
+
+Información de fandom pertinente.
+
+Debe respetar los límites de contexto, evitar duplicaciones, priorizar información confirmada y mantener aislamiento entre Historias.
+
+6.7. Módulo de Mejorador de prompts
+
+Su única finalidad es optimizar solicitudes.
+
+Funciones:
+
+Mejorar claridad.
+
+Ampliar.
+
+Simplificar.
+
+Estructurar.
+
+Detectar contradicciones.
+
+Detectar omisiones.
+
+Comparar versiones.
+
+Consultar contexto de Historia.
+
+Guardar plantillas.
+
+Enviar el prompt al chat narrativo.
+
+Modos:
+
+Sin contexto.
+
+Con contexto de Historia.
+
+Con contexto seleccionado.
+
+No debe cambiar la intención original ni eliminar restricciones.
+
+6.8. Módulo de editor narrativo
+
+Permite organizar manuscritos mediante:
+
+Historia.
+
+Libro o parte opcional.
+
+Capítulo.
+
+Escena.
+
+Funciones:
+
+Editor enriquecido.
+
+Autoguardado.
+
+Recuento de palabras.
+
+Notas privadas.
+
+Versiones.
+
+Restauración.
+
+Comparación.
+
+Exportación personal.
+
+Los manuscritos deberán persistirse en PostgreSQL.
+
+Los archivos grandes podrán almacenarse mediante un sistema externo de objetos si se implementa, pero sus metadatos, referencias y permisos deberán administrarse desde OpenBum.
+
+6.9. Módulo de archivos y referencias
+
+Permite incorporar documentos a:
+
+Fandoms.
+
+Historias.
+
+Conversaciones.
+
+Formatos previstos:
+
+TXT.
+
+Markdown.
+
+PDF.
+
+DOCX.
+
+DOC.
+
+RTF.
+
+EPUB.
+
+Imágenes compatibles.
+
+Funciones:
+
+Importar.
+
+Procesar.
+
+Indexar.
+
+Buscar.
+
+Recuperar fragmentos.
+
+Consultar procedencia.
+
+Reemplazar.
+
+Eliminar.
+
+Consultar estado de extracción.
+
+Los archivos deberán almacenarse mediante la infraestructura remota configurada. Si se utiliza almacenamiento de objetos, no deberá confundirse con almacenamiento local persistente.
+
+No enviar documentos a proveedores de IA sin autorización.
+
+6.10. Módulo de cronología y continuidad
+
+Gestionar:
+
+Eventos.
+
+Fechas.
+
+Personajes.
+
+Ubicaciones.
+
+Consecuencias.
+
+Capítulos.
+
+Estado de confirmación.
+
+Permitir consultas generales y filtradas.
+
+La IA debe detectar contradicciones temporales, relacionales y narrativas sin modificar hechos confirmados automáticamente.
+
+6.11. Módulo AI Gateway
+
+Punto central de comunicación con los modelos.
+
+Responsabilidades:
+
+Selección de proveedor.
+
+Selección de modelo.
+
+Normalización de solicitudes.
+
+Normalización de respuestas.
+
+Streaming.
+
+Gestión de errores.
+
+Control de límites.
+
+Cancelaciones.
+
+Configuración.
+
+Registro de metadatos técnicos.
+
+Control de permisos de envío.
+
+Los módulos narrativos no deben comunicarse directamente con proveedores externos.
+
+6.12. Módulo de modelos y proveedores
+
+Permitir:
+
+Registrar modelos.
+
+Conectar proveedores.
+
+Configurar claves.
+
+Probar conexiones.
+
+Seleccionar modelos.
+
+Definir capacidades verificadas.
+
+Configurar parámetros.
+
+Desactivar proveedores.
+
+Consultar disponibilidad.
+
+Consultar costes cuando estén disponibles.
+
+Configurar modelos locales accesibles mediante el backend.
+
+La memoria y persistencia deben permanecer independientes del modelo.
+
+6.13. Módulo multiagente
+
+Tres modos:
+
+Un solo modelo.
+
+Modelos asignados manualmente.
+
+Colaboración automática.
+
+Agentes:
+
+Reasoning Agent
+
+Analiza solicitudes.
+
+Consulta memoria.
+
+Detecta contradicciones.
+
+Prepara instrucciones.
+
+Selecciona contexto.
+
+Writing Agent
+
+Redacta escenas.
+
+Respeta personalidades.
+
+Mantiene diálogos y voces.
+
+Review Agent
+
+Comprueba continuidad.
+
+Revisa instrucciones.
+
+Identifica problemas.
+
+Propone correcciones.
+
+Evitar ciclos infinitos de revisión.
+
+6.14. Módulo de perfiles de escritura
+
+Guardar preferencias de:
+
+Estilo.
+
+Tono.
+
+Extensión.
+
+Punto de vista.
+
+Tiempo verbal.
+
+Ritmo.
+
+Nivel de detalle.
+
+Diálogos.
+
+Intensidad emocional.
+
+Los perfiles podrán ser globales, específicos de una Historia o temporales.
+
+6.15. Módulo de administración Multi-DB
+
+Debe proporcionar una interfaz de administración para:
+
+Registrar nodos.
+
+Editar configuraciones.
+
+Probar conexiones.
+
+Activar y desactivar nodos.
+
+Consultar capacidad.
+
+Consultar estado.
+
+Ver Historias asignadas.
+
+Asignar nodos manualmente.
+
+Supervisar distribución.
+
+Migrar Historias.
+
+Gestionar backups.
+
+Consultar errores.
+
+Verificar integridad.
+
+Revisar sincronizaciones.
+
+Recuperar datos.
+
+El usuario no deberá necesitar conocimientos de SQL para las operaciones habituales.
+
+La interfaz deberá distinguir claramente:
+
+Base de datos de control.
+
+Nodos de almacenamiento.
+
+Nodo principal de una Historia.
+
+Nodo de backup.
+
+Estado de cada conexión.
+
+Estado de cada migración.
+
+Las operaciones críticas deberán requerir confirmación.
+
+7. FLUJOS AUTOMÁTICOS
+
+7.1. Análisis de solicitudes
+
+Cuando el usuario envíe una solicitud narrativa, OpenBum deberá identificar:
+
+Fandomes.
+
+Personajes.
+
+Relaciones.
+
+AU.
+
+Ambientación.
+
+Género.
+
+Instrucciones.
+
+Restricciones.
+
+Contexto.
+
+Historias existentes.
+
+Determinar si corresponde a una Historia existente o nueva.
+
+La detección será híbrida.
+
+Cuando exista ambigüedad, preguntar.
+
+Cuando se detecte un AU nuevo, proponer configuración y esperar aprobación.
+
+7.2. Solicitudes extensas
+
+Analizar el contenido completo.
+
+Identificar restricciones.
+
+Identificar personajes y relaciones.
+
+Identificar contexto.
+
+Organizar información.
+
+Detectar contradicciones.
+
+Solicitar aclaraciones importantes.
+
+Comenzar sin perder requisitos.
+
+7.3. Memoria
+
+La actualización será híbrida.
+
+Los cambios importantes requerirán aprobación.
+
+No convertir hipótesis en hechos ni eliminar recuerdos confirmados silenciosamente.
+
+7.4. Resúmenes
+
+Generar resúmenes automáticos de conversaciones sin sustituir el historial original.
+
+7.5. Persistencia y confirmación
+
+Todas las operaciones que modifiquen datos deberán pasar por la capa de persistencia y el Storage Router.
+
+La interfaz debe diferenciar:
+
+Guardado confirmado.
+
+Guardado pendiente.
+
+Error de guardado.
+
+Conexión interrumpida.
+
+No mostrar una operación como guardada hasta confirmar su persistencia.
+
+8. REGLAS DE COMPORTAMIENTO DE LA IA
+
+La IA debe actuar como asistente narrativo.
+
+Debe:
+
+Respetar el AU activo.
+
+Respetar adaptaciones de personajes.
+
+Mantener relaciones y cronología.
+
+Evitar información de otras Historias.
+
+Diferenciar canon de AU.
+
+Distinguir hipótesis de hechos.
+
+Consultar memoria.
+
+Respetar fuentes.
+
+No inventar citas.
+
+Mantener voces y personalidades.
+
+No modificar datos confirmados silenciosamente.
+
+Debe evitar restricciones innecesarias en ficción, dentro de las capacidades y políticas del modelo seleccionado.
+
+9. PRIVACIDAD Y SEGURIDAD
+
+9.1. Almacenamiento remoto privado
+
+OpenBum no tendrá almacenamiento narrativo local.
+
+Los datos persistentes estarán en las bases de datos PostgreSQL configuradas.
+
+La infraestructura deberá ser privada y administrada bajo control del propietario de la instancia.
+
+La aplicación no debe convertir los nodos en repositorios públicos ni compartir historias entre usuarios.
+
+9.2. Proveedores de IA
+
+Antes de enviar contenido a un proveedor remoto:
+
+Identificar proveedor y modelo.
+
+Informar qué datos se enviarán.
+
+Solicitar autorización.
+
+Permitir desactivar la conexión.
+
+Enviar únicamente el contexto necesario.
+
+No asumir que un proveedor ofrece retención cero.
+
+9.3. Nodos de almacenamiento
+
+Antes de conectar un nodo:
+
+Identificar proveedor.
+
+Mostrar qué datos almacenará.
+
+Verificar conexión.
+
+Verificar permisos.
+
+Explicar las condiciones relevantes.
+
+Solicitar autorización.
+
+Las credenciales deberán almacenarse cifradas.
+
+9.4. Seguridad de datos
+
+Cifrar credenciales y secretos.
+
+Cifrar backups.
+
+Proteger conexiones.
+
+Utilizar TLS.
+
+Validar permisos.
+
+Separar datos entre usuarios.
+
+Evitar registros de manuscritos en logs.
+
+Evitar exposición de claves.
+
+Mantener copias de seguridad.
+
+Verificar integridad.
+
+Controlar operaciones destructivas.
+
+No prometer seguridad absoluta.
+
+9.5. Disponibilidad
+
+Como la persistencia depende de nodos remotos, la aplicación deberá contemplar interrupciones.
+
+Si un nodo falla:
+
+No declarar exitosas nuevas escrituras.
+
+Conservar el estado de la operación.
+
+Informar al usuario.
+
+Reintentar cuando corresponda.
+
+No redirigir escrituras a otro nodo sin actualizar correctamente la asignación.
+
+No crear duplicados.
+
+No perder silenciosamente cambios pendientes.
+
+La disponibilidad del servicio dependerá de la infraestructura PostgreSQL configurada.
+
+10. REGLAS DE DESARROLLO
+
+10.1. Antes de desarrollar
+
+Leer documentación.
+
+Revisar roadmap.
+
+Revisar estructura.
+
+Identificar dependencias.
+
+Definir archivos afectados.
+
+Comprobar el alcance.
+
+Preparar un plan cuando existan cambios importantes.
+
+10.2. Durante el desarrollo
+
+Separar responsabilidades.
+
+Utilizar tipado.
+
+Validar entradas.
+
+Gestionar errores.
+
+Evitar duplicaciones.
+
+Crear componentes reutilizables.
+
+Mantener contratos estables.
+
+Escribir pruebas.
+
+Documentar decisiones.
+
+10.3. Después del desarrollo
+
+Ejecutar pruebas.
+
+Corregir errores.
+
+Revisar efectos secundarios.
+
+Actualizar documentación.
+
+Actualizar roadmap.
+
+Informar qué se implementó.
+
+Informar qué falta.
+
+Identificar limitaciones.
+
+10.4. Cambios en bases de datos
+
+Antes de modificar esquemas:
+
+Revisar dependencias.
+
+Evaluar migraciones.
+
+Identificar nodos afectados.
+
+Preparar migraciones.
+
+Verificar compatibilidad.
+
+Añadir pruebas.
+
+Documentar cambios.
+
+Comprobar restauración.
+
+No ejecutar cambios incompatibles sobre todos los nodos sin una estrategia de migración.
+
+11. METODOLOGÍA DE IMPLEMENTACIÓN
+
+Multi-DB debe formar parte de los cimientos técnicos, no de una fase futura.
+
+Fase 0 — Preparación
+
+Consolidar requisitos.
+
+Definir arquitectura Multi-DB.
+
+Definir Control Database.
+
+Definir Storage Nodes.
+
+Definir Storage Router.
+
+Diseñar esquema de distribución.
+
+Diseñar seguridad y conexiones.
+
+Fase 1 — Infraestructura Multi-DB
+
+Backend.
+
+PostgreSQL.
+
+Control Database.
+
+Registro de nodos.
+
+Conexiones.
+
+Storage Router.
+
+Asignación de Historias.
+
+Migraciones.
+
+Pruebas de conectividad.
+
+Pruebas de integridad.
+
+Pruebas de fallos.
+
+Esta fase debe completarse antes de desarrollar módulos narrativos que dependan de persistencia.
+
+Fase 2 — Historias y conversaciones
+
+Crear Historias.
+
+Asignación de nodo.
+
+Crear conversaciones.
+
+Guardar mensajes.
+
+Aislamiento.
+
+Resúmenes.
+
+Fase 3 — AI Gateway
+
+Registro de modelos.
+
+Adaptadores.
+
+Primer proveedor.
+
+Chat funcional.
+
+Fase 4 — Memoria
+
+Memoria híbrida.
+
+Resúmenes.
+
+Context Builder.
+
+Aprobaciones.
+
+Fase 5 — Fandoms y personajes
+
+Administración de fandoms.
+
+Fichas base.
+
+Fuentes.
+
+Relaciones canónicas.
+
+Asociación con Historias.
+
+Adaptaciones.
+
+Historial y procedencia.
+
+Fase 6 — Editor
+
+Manuscritos.
+
+Versiones.
+
+Exportación.
+
+Fase 7 — Herramientas narrativas
+
+Mejorador de prompts.
+
+Análisis.
+
+Reescritura.
+
+Continuidad.
+
+Fase 8 — Multiagente
+
+Reasoning Agent.
+
+Writing Agent.
+
+Review Agent.
+
+Orquestador.
+
+Fase 9 — Archivos
+
+Importación.
+
+Extracción.
+
+Indexación.
+
+Recuperación.
+
+Almacenamiento remoto.
+
+Fase 10 — Seguridad y resiliencia
+
+Cifrado.
+
+Backups.
+
+Restauración.
+
+Migración entre nodos.
+
+Sincronización.
+
+Recuperación de fallos.
+
+Pruebas de consistencia.
+
+Fase 11 — Pruebas
+
+Unitarias.
+
+Integración.
+
+Funcionales.
+
+Continuidad.
+
+Seguridad.
+
+Enrutamiento Multi-DB.
+
+Recuperación.
+
+Conflictos.
+
+Rendimiento.
+
+Fase 12 — Despliegue
+
+Instalación.
+
+Configuración de nodos.
+
+Documentación.
+
+Releases.
+
+Distribución.
+
+Fase 13 — Feedback
+
+Correcciones.
+
+Mantenimiento.
+
+Mejoras.
+
+No desarrollar los módulos narrativos sobre una persistencia provisional SQLite para migrarlos posteriormente. La infraestructura Multi-DB debe estar operativa desde el comienzo.
+
+12. CRITERIOS DE CALIDAD
+
+Arquitectura
+
+Modular.
+
+Mantenible.
+
+Extensible.
+
+Multi-DB desde el inicio.
+
+PostgreSQL como tecnología de persistencia.
+
+Independiente de proveedores.
+
+Preparada para futuras separaciones de servicios.
+
+Experiencia de usuario
+
+Chat como elemento central.
+
+Gestión sencilla de Historias.
+
+Administración de fandoms.
+
+Configuración clara.
+
+Gestión de almacenamiento accesible.
+
+Información comprensible sobre estados de guardado.
+
+Inteligencia artificial
+
+Contexto pertinente.
+
+Memoria persistente.
+
+Modelos intercambiables.
+
+Agentes configurables.
+
+Continuidad narrativa.
+
+Separación entre canon y AU.
+
+Datos
+
+PostgreSQL.
+
+Múltiples nodos.
+
+Asignación controlada.
+
+Integridad.
+
+Migraciones.
+
+Backups.
+
+Recuperación.
+
+Versionado.
+
+Aislamiento.
+
+Seguridad
+
+Cifrado.
+
+Protección de credenciales.
+
+Consentimiento para conexiones.
+
+Logs redactados.
+
+Control de acceso.
+
+Separación de datos.
+
+Calidad
+
+Pruebas automatizadas.
+
+Documentación.
+
+Manejo de errores.
+
+Migraciones verificables.
+
+Pruebas de fallos.
+
+Pruebas de recuperación.
+
+13. REGLAS FINALES PARA EL AGENTE DE DESARROLLO
+
+Construye una aplicación funcional, no solamente ejemplos de código.
+
+Respeta la especificación y el roadmap.
+
+No cambies decisiones confirmadas sin justificarlo.
+
+Utiliza un monolito modular en el MVP, pero con Multi-DB real desde el inicio.
+
+No implementes SQLite como almacenamiento narrativo.
+
+No implementes IndexedDB como almacenamiento narrativo.
+
+No utilices almacenamiento local como fuente de verdad.
+
+Utiliza PostgreSQL desde la primera versión.
+
+Implementa Control Database, Storage Nodes y Storage Router desde el comienzo.
+
+Asigna cada Historia a un nodo de almacenamiento.
+
+Mantén las conversaciones, mensajes y memoria de una Historia en su ubicación asignada.
+
+No fragmentes una Historia entre varios nodos sin una estrategia explícita y justificada.
+
+No acoples la memoria narrativa a un modelo.
+
+No acoples el sistema a un único proveedor de IA o PostgreSQL.
+
+No mezcles información entre Historias.
+
+No conviertas sugerencias de IA en canon confirmado.
+
+No confundas información base de fandom con adaptaciones de AU.
+
+No sacrifiques privacidad por conveniencia.
+
+Cifra los backups antes de transmitirlos.
+
+No implementes funciones sociales ni de publicación.
+
+No añadas suscripciones obligatorias.
+
+No desarrolles módulos sin pruebas.
+
+No afirmes que algo funciona sin verificarlo.
+
+Mantén actualizado roadmap.md.
+
+Documenta decisiones técnicas.
+
+Prioriza la integridad de manuscritos y memoria.
+
+Solicita autorización antes de activar conexiones externas.
+
+No realices operaciones destructivas sin confirmación.
+
+No declares guardados los cambios hasta confirmar su persistencia en PostgreSQL.
+
+Diseña la recuperación ante fallos de nodos desde la primera versión.
+
+No asumas que una transacción puede abarcar distintas instancias PostgreSQL independientes.
+
+No elimines un nodo sin comprobar qué datos contiene y cómo se conservarán.
+
+No permitas que un fallo remoto provoque pérdida silenciosa de información.
+
+OBJETIVO FINAL
+
+Construir OpenBum, una plataforma privada, gratuita, extensible y de código abierto que combine la experiencia de un asistente conversacional moderno con un sistema especializado de escritura narrativa.
+
+Debe integrar:
+
+Chat narrativo.
+
+Historias y universos alternativos independientes.
+
+Múltiples conversaciones por Historia.
+
+Memoria narrativa persistente e híbrida.
+
+Administración de fandoms.
+
+Personajes base y adaptaciones.
+
+Relaciones y cronología.
+
+Mejorador de prompts.
+
+Editor de manuscritos.
+
+Gestión de archivos y referencias.
+
+Diferentes modelos de inteligencia artificial.
+
+Colaboración entre agentes de razonamiento y escritura.
+
+Arquitectura PostgreSQL Multi-DB desde la primera versión.
+
+Administración de nodos.
+
+Distribución de Historias.
+
+Backups cifrados.
+
+Migraciones.
+
+Recuperación ante fallos.
+
+Sincronización privada cuando corresponda.
+
+El resultado debe ser una aplicación centrada en la experiencia de escritura, donde el usuario pueda desarrollar historias complejas y mantener su continuidad sin tener que administrar manualmente los detalles técnicos.
+
+La infraestructura Multi-DB no es una mejora futura: constituye uno de los fundamentos técnicos de OpenBum desde su primera versión.
+
+La privacidad, la independencia tecnológica, la integridad de los datos y el control del usuario deben mantenerse como principios fundamentales durante todo el desarrollo.

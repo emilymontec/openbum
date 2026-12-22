@@ -1,0 +1,36 @@
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# --- Node / frontend ------------------------------------------------------
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# --- Entorno y secretos ---------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Datos y backups (nunca versionar datos narrativos) -------------------
+data/
+backups/
+*.dump
+*.backup
+*.sql.gz
+
+# --- Sistema --------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
