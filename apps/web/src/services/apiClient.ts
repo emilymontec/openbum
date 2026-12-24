@@ -182,6 +182,107 @@ export class ApiClient {
   }
 
   /**
+   * Envía un `FormData` (subida de archivos adjuntos, Fase 9) y espera una
+   * respuesta JSON. Deliberadamente no reutiliza `request`: con `FormData`
+   * nunca debe fijarse `Content-Type` a mano (el navegador añade el
+   * `boundary` del multipart) ni serializarse el cuerpo con `JSON.stringify`.
+   */
+  async postForm<T>(
+    path: string,
+    form: FormData,
+    options?: Omit<RequestOptions, "method" | "body"> & { method?: "POST" | "PUT" }
+  ): Promise<T> {
+    const { query, signal, timeoutMs, headers, method = "POST" } = options ?? {};
+    const url = `${this.baseUrl}${path}${buildQuery(query)}`;
+    const requestId = generateRequestId();
+    const finalHeaders: Record<string, string> = {
+      Accept: "application/json",
+      "X-Request-Id": requestId,
+      ...this.defaultHeaders,
+      ...headers,
+    };
+    const token = this.getToken();
+    if (token) {
+      finalHeaders.Authorization = `Bearer ${token}`;
+    }
+
+    const controller = new AbortController();
+    const effectiveTimeout = timeoutMs ?? this.timeoutMs;
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, effectiveTimeout);
+    const onExternalAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) {
+        controller.abort();
+      } else {
+        signal.addEventListener("abort", onExternalAbort);
+      }
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method,
+        headers: finalHeaders,
+        body: form,
+        signal: controller.signal,
+      });
+    } catch (error) {
+      throw new ApiError({
+        code: "NETWORK_ERROR",
+        message: timedOut
+          ? `La API no respondió en ${effectiveTimeout} ms.`
+          : "No se pudo conectar con la API. Comprueba que el backend esté en marcha.",
+        requestId,
+        httpStatus: 0,
+        cause: error,
+      });
+    } finally {
+      clearTimeout(timer);
+      if (signal) {
+        signal.removeEventListener("abort", onExternalAbort);
+      }
+    }
+
+    const responseRequestId = response.headers.get("x-request-id") ?? requestId;
+    const raw = await response.text();
+    let parsed: unknown;
+    if (raw) {
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        parsed = undefined;
+      }
+    }
+
+    if (!response.ok) {
+      const envelope = isErrorEnvelope(parsed) ? parsed : undefined;
+      throw new ApiError({
+        code: envelope?.error.code ?? `HTTP_${response.status}`,
+        message:
+          envelope?.error.message ?? `La API respondió con el código HTTP ${response.status}.`,
+        details: envelope?.error.details,
+        requestId: envelope?.error.request_id ?? responseRequestId,
+        httpStatus: response.status,
+      });
+    }
+
+    if (response.status === 204 || raw === "" || parsed === undefined) {
+      throw new ApiError({
+        code: "INVALID_RESPONSE",
+        message: "La API devolvió una respuesta que no es JSON válido.",
+        requestId: responseRequestId,
+        httpStatus: response.status,
+      });
+    }
+
+    return parsed as T;
+  }
+
+  /**
    * Descarga un archivo binario (exportaciones DOCX/PDF/EPUB, etc.). A
    * diferencia de `request`, nunca intenta parsear la respuesta como JSON
    * cuando la petición tiene éxito; solo lo hace si la API responde con un

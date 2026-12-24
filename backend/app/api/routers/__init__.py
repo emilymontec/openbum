@@ -11,6 +11,7 @@ from fastapi import APIRouter
 from app.api.routers import (
     ai,
     assignments,
+    attachments,
     conversations,
     detection,
     fandoms,
@@ -36,6 +37,8 @@ api_router.include_router(memory.router)
 api_router.include_router(fandoms.router)
 api_router.include_router(fandoms.story_router)
 api_router.include_router(manuscripts.router)
+api_router.include_router(attachments.router)
+api_router.include_router(attachments.fandom_router)
 api_router.include_router(settings.router)
 
 __all__ = ["api_router"]

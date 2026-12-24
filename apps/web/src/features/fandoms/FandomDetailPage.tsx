@@ -9,6 +9,7 @@ import { LoadingState } from "@/components/LoadingState";
 import { Modal } from "@/components/Modal";
 import { PageHeader } from "@/components/PageHeader";
 import { Tabs } from "@/components/Tabs";
+import { AttachmentsPanel } from "@/features/attachments/AttachmentsPanel";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useNotifications } from "@/hooks/useNotifications";
 import { describeApiError } from "@/services/apiClient";
@@ -41,13 +42,14 @@ import {
   useUpdateFandom,
 } from "./hooks";
 
-type TabKey = "info" | "sources" | "characters" | "relationships" | "stories";
+type TabKey = "info" | "sources" | "characters" | "relationships" | "attachments" | "stories";
 
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: "info", label: "Información" },
   { key: "sources", label: "Fuentes" },
   { key: "characters", label: "Personajes" },
   { key: "relationships", label: "Relaciones" },
+  { key: "attachments", label: "Archivos y referencias" },
   { key: "stories", label: "Historias asociadas" },
 ];
 
@@ -230,6 +232,9 @@ export function FandomDetailPage() {
       {tab === "sources" ? <FandomSourcesSection fandomId={fandom.id} /> : null}
       {tab === "characters" ? <FandomCharactersSection fandomId={fandom.id} /> : null}
       {tab === "relationships" ? <FandomRelationshipsSection fandomId={fandom.id} /> : null}
+      {tab === "attachments" ? (
+        <AttachmentsPanel scope={{ fandomId: fandom.id }} />
+      ) : null}
       {tab === "stories" ? <FandomStoriesSection fandomId={fandom.id} /> : null}
     </div>
   );

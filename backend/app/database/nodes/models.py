@@ -15,6 +15,9 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
@@ -32,6 +35,8 @@ from app.database.nodes.base import NodeBase
 from app.shared.utils import new_uuid, utc_now
 
 __all__ = [
+    "Attachment",
+    "AttachmentChunk",
     "Book",
     "Chapter",
     "Conversation",
@@ -653,6 +658,105 @@ class TextVersion(NodeBase):
     version_type: Mapped[str] = mapped_column(Text, nullable=False, default="auto")
     label: Mapped[str | None] = mapped_column(Text, nullable=True)
     parent_version_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, server_default=func.now()
+    )
+
+
+class Attachment(NodeBase):
+    """Archivo adjunto a una Historia o a un fandom (Fase 9, sección 6.9).
+
+    Solo la metadata y el texto extraído viven aquí: los bytes originales se
+    guardan aparte, vía ``app.modules.attachments.blob_store`` (``storage_key``
+    es la referencia opaca a esa ubicación; nunca una ruta de archivo local de
+    confianza). Exactamente uno de ``story_id``/``fandom_id`` debe estar
+    presente (``ck_attachments_single_scope``): un adjunto pertenece a una
+    Historia o a un fandom, nunca a ambos ni a ninguno; ``conversation_id`` es
+    un alcance adicional opcional (solo tiene sentido junto con ``story_id``,
+    ya que una conversación siempre cuelga de una Historia).
+
+    ``sha256`` permite detectar duplicados dentro del mismo alcance antes de
+    guardar una copia redundante (RF-09.1). ``status`` sigue el ciclo
+    ``uploaded`` → ``processing`` → ``processed``/``failed``; un reemplazo
+    (subir contenido nuevo sobre el mismo adjunto) vuelve a ``uploaded`` y
+    reprocesa, incrementando ``version`` sin crear un adjunto nuevo, para que
+    las referencias existentes a este ``id`` seguro sigan siendo válidas.
+    """
+
+    __tablename__ = "attachments"
+    __table_args__ = (
+        Index("ix_attachments_story_id", "story_id"),
+        Index("ix_attachments_fandom_id", "fandom_id"),
+        Index("ix_attachments_conversation_id", "conversation_id"),
+        Index("ix_attachments_sha256", "sha256"),
+        CheckConstraint(
+            "(story_id IS NOT NULL) <> (fandom_id IS NOT NULL)",
+            name="ck_attachments_single_scope",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=new_uuid)
+    story_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("stories.id", ondelete="CASCADE"), nullable=True
+    )
+    fandom_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("fandoms.id", ondelete="CASCADE"), nullable=True
+    )
+    conversation_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=True
+    )
+    filename: Mapped[str] = mapped_column(Text, nullable=False)
+    declared_mime_type: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # txt | markdown | pdf | docx | rtf | epub | image | other (detectado por
+    # firma de bytes, nunca confiado desde la extensión declarada).
+    format: Mapped[str] = mapped_column(Text, nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    sha256: Mapped[str] = mapped_column(Text, nullable=False)
+    storage_backend: Mapped[str] = mapped_column(Text, nullable=False)
+    storage_key: Mapped[str] = mapped_column(Text, nullable=False)
+    # uploaded | processing | processed | failed | needs_reprocessing.
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="uploaded", index=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # La extensión declarada no coincide con el formato real detectado
+    # (sección 9.2): se guarda igual (no es malicioso por sí solo, p. ej. un
+    # ".txt" que en realidad es Markdown), pero se señala en la interfaz.
+    extension_mismatch: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=func.now(),
+    )
+
+
+class AttachmentChunk(NodeBase):
+    """Fragmento indexable del texto extraído de un adjunto (RF-09.2/9.3).
+
+    ``page_number`` se rellena solo cuando el formato tiene noción de página
+    (PDF); el resto de formatos lo dejan en ``NULL``. La búsqueda de texto
+    completo (``GET .../attachments/search``) opera sobre ``content`` vía
+    ``to_tsvector``/``plainto_tsquery`` de PostgreSQL (índice funcional GIN
+    creado en la migración), evaluada como mejora opcional la búsqueda
+    semántica/vectorial (RF-09.3), no como requisito de esta fase.
+    """
+
+    __tablename__ = "attachment_chunks"
+    __table_args__ = (Index("ix_attachment_chunks_attachment_id", "attachment_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=new_uuid)
+    attachment_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("attachments.id", ondelete="CASCADE"), nullable=False
+    )
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    char_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    char_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now, server_default=func.now()
     )

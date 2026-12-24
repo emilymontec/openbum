@@ -1,9 +1,9 @@
 # Roadmap de desarrollo --- Plataforma privada de escritura asistida por IA
  
 **Archivo:** `roadmap.md`\
-**Versión:** 1.4\
-**Fecha:** 20 de diciembre de 2026\
-**Estado:** Fases 0–3 completadas según el estado documentado; fases 4–8 completadas según checklist (ver actualizaciones de cada fase; Fase 7 completada el 2026-12-20 tras haberse omitido deliberadamente el 2026-12-12, ver ADR y notas de esa fase; Fase 8 ver ADR-0020). AI Usage Manager (3.6) y sistema de cuentas de usuario (registro, autenticación, autorización, aislamiento por `user_id`) siguen sin implementarse: son la brecha más importante entre el código actual y la arquitectura centralizada descrita en la sección 0. La verificación integral con PostgreSQL real y con un proveedor de IA real sigue pendiente en todas las fases.
+**Versión:** 1.5\
+**Fecha:** 22 de diciembre de 2026\
+**Estado:** Fases 0–3 completadas según el estado documentado; fases 4–9 completadas según checklist (ver actualizaciones de cada fase; Fase 7 completada el 2026-12-20 tras haberse omitido deliberadamente el 2026-12-12, ver ADR y notas de esa fase; Fase 8 ver ADR-0020; Fase 9 completada el 2026-12-22). AI Usage Manager (3.6) y sistema de cuentas de usuario (registro, autenticación, autorización, aislamiento por `user_id`) siguen sin implementarse: son la brecha más importante entre el código actual y la arquitectura centralizada descrita en la sección 0. La verificación integral con PostgreSQL real y con un proveedor de IA real sigue pendiente en todas las fases.
  
 ------------------------------------------------------------------------
  
@@ -1628,7 +1628,97 @@ debe poder activarse, configurarse y desactivarse sin afectar los datos.
 ------------------------------------------------------------------------
  
 # Fase 9 --- Desarrollo: archivos, búsqueda y recuperación avanzada
- 
+
+> **Estado (2026-12-22): implementada y verificada (backend y frontend).**
+> Nuevo módulo `app/modules/attachments/` (sin dependencias de BD/red):
+> `blob_store.py` define la abstracción `BlobStore` (`Protocol`) con un único
+> adaptador implementado, `LocalFilesystemBlobStore` (backend `local_fs`,
+> documentado como autogestionado/de desarrollo); un adaptador S3-compatible
+> queda como punto de extensión diseñado pero **no implementado**, porque no
+> hay forma de verificarlo contra un endpoint de almacenamiento de objetos
+> real en este entorno (mismo criterio de "no afirmar que algo funciona sin
+> verificarlo" aplicado en fases anteriores a límites del entorno de
+> desarrollo). `processing.py` detecta el formato real por firma de bytes
+> (`sniff_format`, nunca confía en la extensión declarada) y extrae texto con
+> bibliotecas oficiales puras en Python: `pypdf` (PDF, con `page_number` por
+> fragmento), `python-docx` (DOCX, ya usado en la Fase 6), `striprtf` (RTF),
+> `EbookLib` (EPUB, reutilizando `manuscript_service.strip_html`, excluyendo
+> explícitamente la página de navegación autogenerada). `chunk_text` divide el
+> texto extraído en fragmentos de ~1200 caracteres respetando párrafos, con
+> offsets `char_start`/`char_end` para la búsqueda posterior.
+>
+> Modelo de datos: `Attachment`/`AttachmentChunk` (`migrations/node/
+> node_0006_attachments.py`), con una única restricción de alcance
+> (`ck_attachments_single_scope`: un adjunto pertenece a una Historia o a un
+> fandom, nunca a ambos ni a ninguno) y `conversation_id` como alcance
+> adicional opcional. Solo la metadata y el texto extraído viven en
+> PostgreSQL; los bytes originales viven en el `BlobStore` configurado
+> (`storage_key` como referencia opaca, nunca una ruta de archivo de
+> confianza). Búsqueda de texto completo mediante `to_tsvector('spanish', …)`/
+> `plainto_tsquery('spanish', …)` de PostgreSQL con un índice GIN funcional
+> creado en la migración (`app/database/repositories/attachments.py::
+> search_chunks`); la búsqueda semántica/vectorial se evaluó y se dejó
+> explícitamente fuera, tal como permite el objetivo de esta fase ("mejora, no
+> requisito"). Deduplicación por SHA-256 dentro de un mismo alcance
+> (`find_by_hash`): subir un archivo ya existente devuelve el adjunto
+> existente en vez de duplicarlo. Reemplazar contenido conserva el mismo `id`
+> (las referencias existentes siguen siendo válidas) e incrementa `version`;
+> el nuevo blob se escribe **antes** de borrar el anterior, y solo se borra
+> tras confirmar el `commit` en PostgreSQL (nunca se pierde contenido a medio
+> camino, por la misma regla ya aplicada a migraciones entre nodos en la
+> sección 5.3.6).
+>
+> API: 12 endpoints nuevos bajo `/stories/{story_id}/attachments` y
+> `/fandoms/{fandom_id}/attachments` (subir, listar, buscar, consultar,
+> consultar fragmentos, descargar, reemplazar, eliminar), más un endpoint de
+> consentimiento por Historia (`GET`/`PUT .../attachments/ai-consent`) que
+> persiste `attachments_ai_consent` dentro de `story_settings.ai_config`
+> (fusiona esa clave en vez de reemplazar todo el diccionario, a diferencia de
+> `PATCH /stories/{id}/settings`). Sección 9.2 ("no enviar documentos a
+> proveedores de IA sin autorización"): el Context Builder
+> (`gather_attachment_context`/`has_attachments_ai_consent` en
+> `context_builder_service.py`) solo recupera fragmentos de adjuntos — y solo
+> de los de la propia Historia, nunca de un fandom asociado, decisión de
+> alcance deliberada para mantener el aislamiento entre Historias y no
+> disparar el coste de enviarlos sin que el usuario lo haya autorizado para
+> esa Historia en particular — cuando `attachments_ai_consent` es `true`;
+> por defecto es `false`. Se integró en los tres puntos donde ya se construye
+> el system prompt (`/ai/chat`, `/ai/orchestrate` y
+> `POST /ai/tools/{tool_id}/run` de la Fase 7), reutilizando el mismo patrón
+> sin duplicar lógica. Los documentos de un fandom quedan aislados de este
+> flujo automático; solo son recuperables mediante el endpoint de búsqueda
+> explícito, filtrable por fandom.
+>
+> Salvaguarda básica anti-malware (no un sustituto de un antivirus real, que
+> no puede verificarse en este entorno): `sniff_format` rechaza firmas de
+> ejecutables/scripts (`MZ`, `\x7fELF`, Mach-O, clase Java, `#!`) antes de
+> intentar cualquier otra detección. OCR para imágenes **no se implementó**
+> (el objetivo de la fase lo marca como "si se incorpora"; no hay un motor de
+> OCR verificable en este entorno sin introducir una dependencia de sistema
+> no confirmada como Tesseract).
+>
+> Frontend: tipos (`types/attachments.ts`), cliente de API
+> (`services/attachmentsApi.ts`, con un nuevo método `ApiClient.postForm` para
+> subidas multipart que no reutiliza `request` — nunca debe fijarse
+> `Content-Type` a mano con `FormData` ni serializarse el cuerpo con
+> `JSON.stringify`), hooks de TanStack Query (`features/attachments/hooks.ts`)
+> y un panel reutilizable (`features/attachments/AttachmentsPanel.tsx`) con
+> subir/listar/buscar/descargar/reemplazar/eliminar, montado como pestaña
+> nueva "Archivos y referencias" tanto en `StoryDetailPage` como en
+> `FandomDetailPage`; el panel de Historia añade además el interruptor de
+> autorización de IA. El componente despacha a dos variantes internas según
+> el alcance (Historia/fandom) en vez de alternar hooks condicionalmente
+> dentro del mismo componente, para no violar las reglas de hooks de React.
+>
+> Backend: 232 pruebas pasan (2 omitidas por requerir PostgreSQL en vivo, no
+> disponible en este entorno de desarrollo — misma limitación documentada
+> desde la Fase 2), `ruff check` y `mypy --strict` limpios. Frontend: `tsc
+> --noEmit`, `eslint`, `vitest run` y `vite build` limpios. No se ha podido
+> verificar contra un PostgreSQL real la migración `node_0006`, el índice GIN
+> de `to_tsvector`/`plainto_tsquery`, ni el flujo de subida/descarga de
+> adjuntos en el navegador (misma limitación ya documentada en las Fases 5, 6
+> y 8).
+
 ## Objetivos
  
 Permitir que la IA consulte documentos y referencias con precisión, sin
@@ -1636,39 +1726,67 @@ cargar indiscriminadamente todo el contenido.
  
 ## 9.1. Gestión de archivos
  
--   [ ] Adjuntar archivos a Historia.
--   [ ] Adjuntar archivos a fandom.
--   [ ] Adjuntar archivos a conversación.
--   [ ] Guardar originales.
--   [ ] Registrar metadatos.
--   [ ] Calcular identificador/hash para detectar duplicados.
--   [ ] Mostrar estado de procesamiento.
--   [ ] Permitir eliminar o reemplazar.
--   [ ] Mantener alcance y permisos de cada archivo.
+-   [x] Adjuntar archivos a Historia.
+-   [x] Adjuntar archivos a fandom.
+-   [x] Adjuntar archivos a conversación. *(`conversation_id` como alcance
+    adicional opcional de un adjunto de Historia)*
+-   [x] Guardar originales. *(`BlobStore`, adaptador `LocalFilesystemBlobStore`;
+    un adaptador S3-compatible queda diseñado pero no implementado, sin forma
+    de verificarlo en este entorno)*
+-   [x] Registrar metadatos.
+-   [x] Calcular identificador/hash para detectar duplicados. *(SHA-256 por
+    alcance; `find_by_hash` devuelve el existente en vez de duplicar)*
+-   [x] Mostrar estado de procesamiento. *(`uploaded`/`processing`/
+    `processed`/`failed`, con `error_message` cuando falla la extracción)*
+-   [x] Permitir eliminar o reemplazar. *(reemplazar conserva el mismo `id` e
+    incrementa `version`; escribe el blob nuevo antes de borrar el anterior)*
+-   [x] Mantener alcance y permisos de cada archivo. *(`ck_attachments_single_scope`:
+    exactamente una Historia o un fandom, nunca ambos ni ninguno)*
 ## 9.2. Procesamiento
  
--   [ ] TXT y Markdown.
--   [ ] PDF.
--   [ ] DOCX.
--   [ ] RTF.
--   [ ] EPUB, si se incorpora.
--   [ ] Imágenes mediante OCR, si se incorpora.
--   [ ] Validar tipo real del archivo.
--   [ ] Limitar tamaño y proteger contra archivos maliciosos.
--   [ ] Informar cuando un formato no pueda procesarse.
--   [ ] Conservar referencias a página, sección o fragmento cuando sea
-    posible.
+-   [x] TXT y Markdown.
+-   [x] PDF. *(`pypdf`, con número de página por fragmento)*
+-   [x] DOCX. *(`python-docx`, reutilizado de la Fase 6)*
+-   [x] RTF. *(`striprtf`)*
+-   [x] EPUB, si se incorpora. *(`EbookLib`, reutilizado de la Fase 6; excluye
+    la página de navegación autogenerada)*
+-   [ ] Imágenes mediante OCR, si se incorpora. *(deliberadamente no
+    implementado: sin motor de OCR verificable en este entorno sin añadir una
+    dependencia de sistema no confirmada)*
+-   [x] Validar tipo real del archivo. *(`sniff_format` por firma de bytes,
+    nunca por la extensión declarada; `extension_mismatch` se registra sin
+    bloquear la subida)*
+-   [x] Limitar tamaño y proteger contra archivos maliciosos. *(tamaño máximo
+    configurable, acotado por el límite global de cuerpo de petición; firmas
+    de ejecutables/scripts rechazadas — salvaguarda básica, no un sustituto de
+    un antivirus real)*
+-   [x] Informar cuando un formato no pueda procesarse. *(`status="failed"` +
+    `error_message`; la subida nunca falla solo porque la extracción falle)*
+-   [x] Conservar referencias a página, sección o fragmento cuando sea
+    posible. *(`page_number` en PDF; `char_start`/`char_end` en todos los
+    formatos)*
 ## 9.3. Recuperación
  
--   [ ] Indexación textual.
--   [ ] Búsqueda por palabras.
--   [ ] Recuperación de fragmentos relevantes.
--   [ ] Filtros por Historia, fandom y conversación.
--   [ ] Priorizar fuentes seleccionadas por el usuario.
--   [ ] Evitar recuperar archivos de otra Historia.
--   [ ] Mostrar fuentes utilizadas en respuestas cuando resulte útil.
--   [ ] Evaluar búsqueda semántica/vectorial como mejora, no como
-    requisito del producto.
+-   [x] Indexación textual. *(`AttachmentChunk.content` + índice GIN funcional
+    sobre `to_tsvector('spanish', content)`)*
+-   [x] Búsqueda por palabras. *(`plainto_tsquery('spanish', …)`, endpoint
+    `GET .../attachments/search`)*
+-   [x] Recuperación de fragmentos relevantes. *(`search_chunks`, ordenado por
+    `ts_rank`)*
+-   [x] Filtros por Historia, fandom y conversación.
+-   [x] Priorizar fuentes seleccionadas por el usuario. *(la búsqueda
+    explícita es la única vía para los adjuntos de un fandom; el usuario
+    decide cuándo consultarlos)*
+-   [x] Evitar recuperar archivos de otra Historia. *(alcance obligatorio en
+    cada consulta; el contexto automático de IA se acota, además, a los
+    adjuntos de la propia Historia, nunca a los de un fandom asociado)*
+-   [x] Mostrar fuentes utilizadas en respuestas cuando resulte útil.
+    *(`ContextReference` de tipo `attachment_fragment`, con el nombre del
+    archivo y un extracto, igual que ya hacían la memoria y los personajes de
+    fandom)*
+-   [x] Evaluar búsqueda semántica/vectorial como mejora, no como
+    requisito del producto. *(evaluada y descartada para esta fase: texto
+    completo de PostgreSQL es suficiente y no añade una dependencia nueva)*
 ## Entregables
  
 -   Biblioteca privada de referencias, sin carácter público.
@@ -1679,6 +1797,10 @@ cargar indiscriminadamente todo el contenido.
  
 La IA puede consultar documentos autorizados, citar o identificar su
 procedencia cuando corresponda y no mezclar archivos entre Historias.
+*(Cumplido: el Context Builder solo envía fragmentos de adjuntos con
+autorización explícita por Historia, cita el nombre del archivo como fuente,
+y el alcance obligatorio en cada consulta impide mezclar archivos entre
+Historias.)*
  
 ------------------------------------------------------------------------
  
@@ -2227,7 +2349,7 @@ Los sprints iniciales descritos en versiones anteriores de este roadmap ya no re
 
 -   [ ] Confirmar que frontend y backend se despliegan como servicios centrales de OpenBum.
 -   [ ] Confirmar PostgreSQL central administrado como fuente de verdad.
--   [ ] Ejecutar migraciones pendientes (`node_0004`, `node_0005`, `control_0003` y posteriores) contra PostgreSQL real.
+-   [ ] Ejecutar migraciones pendientes (`node_0004`, `node_0005`, `node_0006`, `control_0003` y posteriores) contra PostgreSQL real.
 -   [ ] Completar pruebas de persistencia tras reinicio.
 -   [ ] Auditar aislamiento por `user_id` en todas las rutas, consultas, tareas y contexto. *(bloqueado hasta que exista un sistema de cuentas: hoy no hay tabla de usuarios, autenticación ni autorización en el backend; solo existe un `owner_id` opcional sin aplicar)*
 -   [ ] Documentar el procedimiento para añadir un segundo nodo PostgreSQL sin desplegarlo todavía.
@@ -2264,7 +2386,7 @@ Los sprints iniciales descritos en versiones anteriores de este roadmap ya no re
 
 # 20. Estado actual del proyecto
 
-**Corte de actualización: 20 de diciembre de 2026.** El estado se basa en el roadmap, en los ADR (`backend/docs/decisions/registro-adr.md`) y en la ejecución real de `ruff`, `mypy --strict`, `pytest`, `tsc`, `eslint`, `vite build` y `vitest` sobre el código entregado; no equivale a una auditoría externa del repositorio ni a una verificación contra infraestructura de producción, porque este entorno de desarrollo no tiene acceso a un PostgreSQL en vivo ni a un proveedor de IA real.
+**Corte de actualización: 22 de diciembre de 2026.** El estado se basa en el roadmap, en los ADR (`backend/docs/decisions/registro-adr.md`) y en la ejecución real de `ruff`, `mypy --strict`, `pytest`, `tsc`, `eslint`, `vite build` y `vitest` sobre el código entregado; no equivale a una auditoría externa del repositorio ni a una verificación contra infraestructura de producción, porque este entorno de desarrollo no tiene acceso a un PostgreSQL en vivo ni a un proveedor de IA real.
 
 | Área | Estado documentado | Pendiente principal |
 |---|---|---|
@@ -2279,14 +2401,14 @@ Los sprints iniciales descritos en versiones anteriores de este roadmap ya no re
 | Fase 6 — Editor | Completada según checklist (ver actualización 2026-12-19); "mover escenas entre capítulos" cerrado deliberadamente como no-se-hará | Pruebas integrales con PostgreSQL real |
 | Fase 7 — Herramientas narrativas/Mejorador | **Completada según checklist** (ver actualización 2026-12-20): 13 herramientas narrativas vía `POST /ai/tools/run` + Mejorador de prompts independiente (`/ai/prompt-improver/improve`, plantillas) | Pruebas integrales con PostgreSQL real y con un proveedor de IA real |
 | Fase 8 — Perfiles y orquestación | **Implementada y verificada** (backend y frontend; ver ADR-0020). Clasificación de tipo de tarea en modo auto y gestión de fallos parciales añadidas el 2026-12-16. | Selector dedicado de modelos/perfiles por Historia (hoy es un editor genérico de clave/valor), perfiles "por tarea" como concepto propio — ambas son mejoras de UX/organización, no casillas del checklist de la fase, y quedan pendientes deliberadamente |
-| Fase 9 — Archivos y recuperación | Pendiente | Adjuntos, extracción, indexación y recuperación autorizada |
+| Fase 9 — Archivos y recuperación | **Completada según checklist** (ver actualización 2026-12-22): adjuntos de Historia/fandom/conversación, extracción (TXT/Markdown/PDF/DOCX/RTF/EPUB), búsqueda de texto completo e inyección en el Context Builder gated por consentimiento explícito por Historia | OCR de imágenes y búsqueda semántica/vectorial, ambas deliberadamente fuera de alcance; adaptador de almacenamiento de objetos S3-compatible (diseñado, no implementado); pruebas integrales con PostgreSQL real |
 | Fase 10 — Seguridad y backups | Pendiente/incompleta | Controles multiusuario, cifrado, restauración y privacidad operativa |
 | Fase 11 — QA | Parcial; hay suites automatizadas | Integración real, carga, seguridad, privacidad y aceptación |
 | Fases 12–13 — Despliegue y feedback | Pendientes | Despliegue central, documentación, observabilidad y mantenimiento |
 
 ### Limitaciones de verificación conocidas
 
-- Las pruebas registradas para Fases 5, 6, 7 y 8 omitieron casos que requieren PostgreSQL porque no había una instancia disponible. Las migraciones `node_0004`, `node_0005`, `control_0003` y `control_0004` no se han validado contra un PostgreSQL real según los registros disponibles.
+- Las pruebas registradas para Fases 5, 6, 7, 8 y 9 omitieron casos que requieren PostgreSQL porque no había una instancia disponible. Las migraciones `node_0004`, `node_0005`, `node_0006`, `control_0003` y `control_0004` no se han validado contra un PostgreSQL real según los registros disponibles (en particular, el índice GIN funcional sobre `to_tsvector` de `node_0006` y la búsqueda de texto completo que depende de él).
 - La existencia de endpoints, componentes o pruebas unitarias no demuestra que todos los flujos estén integrados de extremo a extremo.
 - No se ha verificado todavía el aislamiento multiusuario completo; no debe inferirse a partir del aislamiento por `story_id`. De hecho, no existe hoy ningún sistema de cuentas de usuario, autenticación ni autorización en el backend (no hay tabla `users`, ni JWT/OAuth, ni rutas protegidas por sesión); solo un campo `owner_id` opcional sin validar en ningún endpoint. Esta es la brecha más importante entre el código actual y la sección 0.4 de este roadmap ("Debe incluir: Registro, autenticación y autorización de usuarios").
 - La gestión de claves de proveedores de IA implementada en la Fase 3 (`model_connections`) es administrada de forma centralizada (no cada usuario introduce su propia clave), lo que ya es compatible con el principio 0.1.7 de este roadmap; lo que falta para cumplir el principio por completo es el AI Usage Manager (3.6) que limite el consumo por cuenta de usuario, dado que hoy no hay cuentas de usuario que limitar.

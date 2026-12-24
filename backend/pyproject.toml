@@ -22,6 +22,9 @@ dependencies = [
     "python-docx>=1.1.0",
     "reportlab>=4.2.0",
     "EbookLib>=0.18",
+    "python-multipart>=0.0.12",
+    "pypdf>=5.1.0",
+    "striprtf>=0.0.26",
 ]
 
 [project.optional-dependencies]
@@ -60,6 +63,13 @@ exclude = ["migrations/", "\\.venv/"]
 
 [[tool.mypy.overrides]]
 module = ["alembic.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# striprtf no publica anotaciones de tipos (ni un paquete types-striprtf en
+# PyPI a la fecha de esta integración); su API es mínima (una función) y se
+# aísla por completo en ``app.modules.attachments.processing``.
+module = ["striprtf.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

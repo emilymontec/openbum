@@ -502,6 +502,13 @@ async def chat_endpoint(payload: ChatInput, session: ControlSessionDep) -> ChatR
                 node_session, story_id=payload.story_id, user_content=payload.content
             )
         )
+        relevant_attachment_fragments = await context_builder_service.gather_attachment_context(
+            node_session,
+            story_id=payload.story_id,
+            story_settings=story_settings,
+            user_content=payload.content,
+            max_fragments=settings.attachments_context_max_fragments,
+        )
         built_context = context_builder_service.build_system_prompt(
             story_settings=story_settings,
             shared_entries=shared_entries,
@@ -512,6 +519,7 @@ async def chat_endpoint(payload: ChatInput, session: ControlSessionDep) -> ChatR
             reserved_tokens=max_tokens,
             relevant_characters=relevant_characters,
             relevant_relationships=relevant_relationships,
+            relevant_attachment_fragments=relevant_attachment_fragments,
         )
         messages = ai_service.build_messages(
             system_prompt=built_context.system_prompt,
@@ -744,6 +752,13 @@ async def orchestrate_endpoint(
                 node_session, story_id=payload.story_id, user_content=payload.content
             )
         )
+        relevant_attachment_fragments = await context_builder_service.gather_attachment_context(
+            node_session,
+            story_id=payload.story_id,
+            story_settings=story_settings,
+            user_content=payload.content,
+            max_fragments=settings.attachments_context_max_fragments,
+        )
         built_context = context_builder_service.build_system_prompt(
             story_settings=story_settings,
             shared_entries=shared_entries,
@@ -754,6 +769,7 @@ async def orchestrate_endpoint(
             reserved_tokens=max_tokens,
             relevant_characters=relevant_characters,
             relevant_relationships=relevant_relationships,
+            relevant_attachment_fragments=relevant_attachment_fragments,
         )
         # El historial recortado al presupuesto de contexto se reutiliza tal
         # cual en cada paso del pipeline (reasoning_model/writing_model/
@@ -966,6 +982,13 @@ async def run_narrative_tool_endpoint(
                 node_session, story_id=payload.story_id, user_content=payload.content
             )
         )
+        relevant_attachment_fragments = await context_builder_service.gather_attachment_context(
+            node_session,
+            story_id=payload.story_id,
+            story_settings=story_settings,
+            user_content=payload.content,
+            max_fragments=settings.attachments_context_max_fragments,
+        )
         built_context = context_builder_service.build_system_prompt(
             story_settings=story_settings,
             shared_entries=shared_entries,
@@ -976,6 +999,7 @@ async def run_narrative_tool_endpoint(
             reserved_tokens=max_tokens,
             relevant_characters=relevant_characters,
             relevant_relationships=relevant_relationships,
+            relevant_attachment_fragments=relevant_attachment_fragments,
         )
         tool_system_prompt = narrative_tools_service.build_tool_system_prompt(
             tool, base_system_prompt=built_context.system_prompt

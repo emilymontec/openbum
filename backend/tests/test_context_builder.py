@@ -8,14 +8,27 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
+from typing import cast
 
+import pytest
 from app.api.services.context_builder_service import (
     _detect_cross_contradictions,
     _filter_relevant_relationships,
     _match_characters_by_name,
     build_system_prompt,
+    gather_attachment_context,
+    has_attachments_ai_consent,
 )
-from app.database.nodes.models import Conversation, MemoryEntry, StoryCharacter, StoryRelationship
+from app.database.nodes.models import (
+    Attachment,
+    AttachmentChunk,
+    Conversation,
+    MemoryEntry,
+    StoryCharacter,
+    StoryRelationship,
+    StorySettings,
+)
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 def _entry(content: str, *, status: str, scope: str = "story") -> MemoryEntry:
@@ -235,6 +248,126 @@ def test_build_system_prompt_senala_contradicciones_entre_entradas() -> None:
     )
     assert "Posibles contradicciones" in built.system_prompt
     assert any(ref.kind == "memory_contradiction" for ref in built.references)
+
+
+def _story_settings(*, ai_config: dict[str, object] | None = None) -> StorySettings:
+    return StorySettings(
+        story_id=uuid.uuid4(),
+        general_instructions={},
+        writing_preferences={},
+        ai_config=ai_config or {},
+        updated_at=datetime.now(UTC),
+    )
+
+
+def _attachment(*, filename: str = "notas.pdf") -> Attachment:
+    now = datetime.now(UTC)
+    return Attachment(
+        id=uuid.uuid4(),
+        story_id=uuid.uuid4(),
+        fandom_id=None,
+        conversation_id=None,
+        filename=filename,
+        declared_mime_type=None,
+        format="pdf",
+        size_bytes=100,
+        sha256="x" * 64,
+        storage_backend="local_fs",
+        storage_key="stories/x/attachments/x",
+        status="processed",
+        error_message=None,
+        extension_mismatch=False,
+        version=1,
+        created_at=now,
+        updated_at=now,
+    )
+
+
+def _chunk(*, content: str, page_number: int | None = None) -> AttachmentChunk:
+    return AttachmentChunk(
+        id=uuid.uuid4(),
+        attachment_id=uuid.uuid4(),
+        chunk_index=0,
+        content=content,
+        char_start=0,
+        char_end=len(content),
+        page_number=page_number,
+        created_at=datetime.now(UTC),
+    )
+
+
+def test_has_attachments_ai_consent_sin_settings_es_false() -> None:
+    assert has_attachments_ai_consent(None) is False
+
+
+def test_has_attachments_ai_consent_por_defecto_es_false() -> None:
+    assert has_attachments_ai_consent(_story_settings()) is False
+
+
+def test_has_attachments_ai_consent_respeta_bandera_guardada() -> None:
+    settings_sin = _story_settings(ai_config={"attachments_ai_consent": False})
+    settings_con = _story_settings(ai_config={"attachments_ai_consent": True})
+    assert has_attachments_ai_consent(settings_sin) is False
+    assert has_attachments_ai_consent(settings_con) is True
+
+
+def test_build_system_prompt_incluye_fragmentos_de_adjuntos_autorizados() -> None:
+    attachment = _attachment(filename="biblia-del-au.pdf")
+    chunk = _chunk(content="Lucía trabaja de noche en el hospital central.", page_number=3)
+    built = build_system_prompt(
+        story_settings=None,
+        shared_entries=[],
+        conversation_entries=[],
+        conversation=_conversation(),
+        extra_system_prompt=None,
+        context_limit=8000,
+        reserved_tokens=500,
+        relevant_attachment_fragments=[(chunk, attachment)],
+    )
+    assert "biblia-del-au.pdf" in built.system_prompt
+    assert "pág. 3" in built.system_prompt
+    assert any(ref.kind == "attachment_fragment" for ref in built.references)
+
+
+def test_build_system_prompt_sin_fragmentos_de_adjuntos_no_agrega_seccion() -> None:
+    built = build_system_prompt(
+        story_settings=None,
+        shared_entries=[],
+        conversation_entries=[],
+        conversation=_conversation(),
+        extra_system_prompt=None,
+        context_limit=8000,
+        reserved_tokens=500,
+        relevant_attachment_fragments=[],
+    )
+    assert not any(ref.kind == "attachment_fragment" for ref in built.references)
+
+
+@pytest.mark.asyncio
+async def test_gather_attachment_context_sin_consentimiento_no_consulta_nada() -> None:
+    """Sin ``attachments_ai_consent``, no debe intentar tocar la sesión ni el repositorio."""
+    settings = _story_settings(ai_config={"attachments_ai_consent": False})
+    result = await gather_attachment_context(
+        cast(AsyncSession, None),
+        story_id=uuid.uuid4(),
+        story_settings=settings,
+        user_content="¿Qué sabemos de Lucía?",
+        max_fragments=3,
+    )
+    assert result == []
+
+
+@pytest.mark.asyncio
+async def test_gather_attachment_context_sin_texto_no_consulta_nada() -> None:
+    settings = _story_settings(ai_config={"attachments_ai_consent": True})
+    result = await gather_attachment_context(
+        cast(AsyncSession, None),
+        story_id=uuid.uuid4(),
+        story_settings=settings,
+        user_content="   ",
+        max_fragments=3,
+    )
+    assert result == []
 
 
 def test_presupuesto_de_contexto_recorta_memoria_mas_antigua() -> None:

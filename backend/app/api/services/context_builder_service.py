@@ -22,12 +22,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.services import memory_service
 from app.database.nodes.models import (
+    Attachment,
+    AttachmentChunk,
     Conversation,
     MemoryEntry,
     StoryCharacter,
     StoryRelationship,
     StorySettings,
 )
+from app.database.repositories import attachments as attachments_repo
 from app.database.repositories import fandoms as fandoms_repo
 from app.database.repositories import memory as memory_repo
 from app.database.repositories.memory import CONFIRMED_STATUSES, TENTATIVE_STATUSES
@@ -200,6 +203,51 @@ async def gather_fandom_context(
     return matched, _filter_relevant_relationships(relationships, matched_ids)
 
 
+def has_attachments_ai_consent(story_settings: StorySettings | None) -> bool:
+    """Indica si la Historia autorizó enviar fragmentos de adjuntos a un proveedor de IA.
+
+    Lee ``ai_config["attachments_ai_consent"]`` (sección 9.2, RF-09): sin este
+    consentimiento explícito y por defecto ``False``, ningún fragmento de
+    adjunto llega al modelo, aunque exista y esté procesado.
+    """
+    if story_settings is None:
+        return False
+    ai_config = story_settings.ai_config or {}
+    return bool(ai_config.get("attachments_ai_consent"))
+
+
+async def gather_attachment_context(
+    session: AsyncSession,
+    *,
+    story_id: uuid.UUID,
+    story_settings: StorySettings | None,
+    user_content: str,
+    max_fragments: int,
+) -> list[tuple[AttachmentChunk, Attachment]]:
+    """Recupera fragmentos de adjuntos **propios de esta Historia**, si hay consentimiento.
+
+    Deliberadamente acotado a los adjuntos de la Historia, nunca a los de un
+    fandom asociado: los documentos de un fandom quedan aislados y solo se
+    consultan mediante el endpoint de búsqueda explícito (decisión de alcance
+    documentada en ``roadmap.md``, Fase 9), para mantener el aislamiento entre
+    Historias y no disparar el coste de enviarlos a un proveedor de IA sin que
+    el usuario lo haya pedido para esa Historia en particular. Sin
+    autorización (``has_attachments_ai_consent``) o sin texto de búsqueda,
+    devuelve una lista vacía (sección 9.2: nunca se envían documentos a un
+    proveedor de IA sin autorización).
+    """
+    if not has_attachments_ai_consent(story_settings) or not user_content.strip():
+        return []
+    return await attachments_repo.search_chunks(
+        session, query=user_content, story_id=story_id, limit=max_fragments
+    )
+
+
+def _attachment_fragment_line(attachment: Attachment, chunk: AttachmentChunk) -> str:
+    location = f", pág. {chunk.page_number}" if chunk.page_number is not None else ""
+    return f"- [{attachment.filename}{location}]: {_excerpt(chunk.content, limit=320)}"
+
+
 def _character_line(character: StoryCharacter) -> str:
     kind_label = "adaptación de fandom" if character.kind == "adaptation" else "original"
     line = f"- {character.name} ({kind_label})"
@@ -264,6 +312,7 @@ def build_system_prompt(
     reserved_tokens: int,
     relevant_characters: list[StoryCharacter] | None = None,
     relevant_relationships: list[StoryRelationship] | None = None,
+    relevant_attachment_fragments: list[tuple[AttachmentChunk, Attachment]] | None = None,
 ) -> BuiltContext:
     """Ensambla el ``system_prompt`` priorizando lo confirmado y dentro del presupuesto.
 
@@ -331,6 +380,26 @@ def build_system_prompt(
                         excerpt=_excerpt(relationship.notes or relationship.kind),
                     )
                 )
+
+    if relevant_attachment_fragments:
+        fragment_lines = [
+            _attachment_fragment_line(attachment, chunk)
+            for chunk, attachment in relevant_attachment_fragments
+        ]
+        blocks.append(
+            "Fragmentos de adjuntos de esta Historia relevantes para la solicitud "
+            "(el usuario autorizó enviarlos a este proveedor de IA):\n"
+            + "\n".join(fragment_lines)
+        )
+        for chunk, attachment in relevant_attachment_fragments:
+            references.append(
+                ContextReference(
+                    kind="attachment_fragment",
+                    entry_id=str(chunk.id),
+                    status=attachment.filename,
+                    excerpt=_excerpt(chunk.content),
+                )
+            )
 
     if conversation.summary:
         blocks.append(
@@ -405,6 +474,8 @@ __all__ = [
     "BuiltContext",
     "ContextReference",
     "build_system_prompt",
+    "gather_attachment_context",
     "gather_context",
     "gather_fandom_context",
+    "has_attachments_ai_consent",
 ]

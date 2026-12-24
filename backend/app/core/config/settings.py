@@ -101,6 +101,31 @@ class Settings(BaseSettings):
     # actualiza el resumen automático de una conversación.
     memory_summary_message_threshold: int = 20
 
+    # --- Archivos y referencias (Fase 9) -----------------------------------
+    # Backend de almacenamiento de los bytes originales de cada adjunto. Hoy
+    # solo existe el adaptador autogestionado en disco local
+    # (``local_fs``), documentado como tal en el roadmap: la metadata y el
+    # texto extraído viven siempre en PostgreSQL (la fuente de verdad), nunca
+    # en este almacenamiento de objetos. Un adaptador de almacenamiento de
+    # objetos remoto compatible con S3 es un punto de extensión futuro
+    # (``app.modules.attachments.blob_store.BlobStore``), no implementado ni
+    # verificado todavía en este entorno.
+    attachments_storage_backend: str = "local_fs"
+    # Directorio base del adaptador ``local_fs``. Nunca se trata como fuente
+    # de verdad narrativa: solo contiene los bytes originales referenciados
+    # por ``Attachment.storage_key`` en el nodo de la Historia o del fandom.
+    attachments_local_path: str = "./data/attachments"
+    # Acotado por ``max_request_body_bytes`` (límite global de la API): subir
+    # un archivo más grande que ese límite falla antes de llegar aquí.
+    attachments_max_size_bytes: int = 8 * 1024 * 1024
+    # Tamaño objetivo (en caracteres) de cada fragmento indexado para
+    # búsqueda y recuperación (RF-09.3).
+    attachments_chunk_target_chars: int = 1200
+    # Máximo de fragmentos de archivos autorizados que el Context Builder
+    # puede incorporar a una sola solicitud de chat (RF-09.3): nunca se
+    # manda la biblioteca completa, solo lo pertinente.
+    attachments_context_max_fragments: int = 3
+
     # --- Logging ----------------------------------------------------------
     log_level: str = "INFO"
     log_json: bool = False

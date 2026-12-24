@@ -14,6 +14,7 @@ import { SaveStateIndicator } from "@/components/SaveStateIndicator";
 import { Select } from "@/components/Select";
 import { Tabs } from "@/components/Tabs";
 import { Textarea } from "@/components/Textarea";
+import { AttachmentsPanel } from "@/features/attachments/AttachmentsPanel";
 import { ConversationsPanel } from "@/features/conversations/ConversationsPanel";
 import { StoryMemorySection } from "@/features/memory/StoryMemorySection";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -43,6 +44,7 @@ type TabKey =
   | "characters"
   | "memory"
   | "manuscript"
+  | "attachments"
   | "settings"
   | "activity";
 
@@ -53,6 +55,7 @@ const TABS: Array<{ key: TabKey; label: string }> = [
   { key: "characters", label: "Personajes" },
   { key: "memory", label: "Memoria" },
   { key: "manuscript", label: "Manuscrito" },
+  { key: "attachments", label: "Archivos y referencias" },
   { key: "settings", label: "Ajustes" },
   { key: "activity", label: "Actividad reciente" },
 ];
@@ -353,6 +356,10 @@ export function StoryDetailPage() {
 
       {tab === "memory" ? (storyId ? <StoryMemorySection storyId={storyId} /> : null) : null}
       {tab === "manuscript" ? (storyId ? <StoryManuscriptSection storyId={storyId} /> : null) : null}
+
+      {tab === "attachments" ? (
+        storyId ? <AttachmentsPanel scope={{ storyId }} /> : null
+      ) : null}
 
       {tab === "settings" ? (
         storyId ? <StorySettingsForm storyId={storyId} /> : null
