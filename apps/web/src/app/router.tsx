@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { EmptyState } from "@/components/EmptyState";
 import { AppLayout } from "@/layouts/AppLayout";
 import { AiModelsPage } from "@/features/ai/AiModelsPage";
+import { BackupsPage } from "@/features/backups/BackupsPage";
 import { DetectionPage } from "@/features/detection/DetectionPage";
 import { FandomDetailPage } from "@/features/fandoms/FandomDetailPage";
 import { FandomsPage } from "@/features/fandoms/FandomsPage";
@@ -34,6 +35,7 @@ export function AppRouter() {
         <Route path="/ai" element={<AiModelsPage />} />
         <Route path="/nodes" element={<StorageNodesPage />} />
         <Route path="/routing" element={<RoutingPage />} />
+        <Route path="/backups" element={<BackupsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

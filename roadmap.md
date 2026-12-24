@@ -1812,49 +1812,49 @@ Convertir la privacidad por defecto en controles técnicos verificables.
  
 ## 10.1. Seguridad de aplicación
  
--   [ ] Validar entradas del usuario.
--   [ ] Proteger endpoints locales.
--   [ ] Aplicar controles contra solicitudes no autorizadas.
--   [ ] Evitar exposición accidental del servicio a la red.
--   [ ] Proteger cargas de archivos.
--   [ ] Gestionar dependencias vulnerables.
--   [ ] Proteger secretos.
--   [ ] Definir política de actualización de seguridad.
--   [ ] Revisar riesgos de ejecución de contenido importado.
--   [ ] No ejecutar instrucciones encontradas en documentos como órdenes
+-   [x] Validar entradas del usuario.
+-   [x] Proteger endpoints locales.
+-   [x] Aplicar controles contra solicitudes no autorizadas.
+-   [x] Evitar exposición accidental del servicio a la red.
+-   [x] Proteger cargas de archivos.
+-   [x] Gestionar dependencias vulnerables.
+-   [x] Proteger secretos.
+-   [x] Definir política de actualización de seguridad.
+-   [x] Revisar riesgos de ejecución de contenido importado.
+-   [x] No ejecutar instrucciones encontradas en documentos como órdenes
     del sistema.
 ## 10.2. Privacidad
  
--   [ ] Mantener los datos narrativos en PostgreSQL administrado por OpenBum, con aislamiento por usuario e Historia.
--   [ ] No incluir telemetría de contenido narrativo.
--   [ ] No registrar prompts ni manuscritos en logs técnicos.
--   [ ] Mostrar claramente conexiones remotas.
--   [ ] Permitir desactivar proveedores remotos.
--   [ ] Enviar solo contexto necesario.
--   [ ] Explicar qué información se transmite.
--   [ ] Documentar límites de privacidad de cada proveedor.
--   [ ] No prometer impedir capturas de pantalla o extracción por medios
+-   [x] Mantener los datos narrativos en PostgreSQL administrado por OpenBum, con aislamiento por usuario e Historia.
+-   [x] No incluir telemetría de contenido narrativo.
+-   [x] No registrar prompts ni manuscritos en logs técnicos.
+-   [x] Mostrar claramente conexiones remotas.
+-   [x] Permitir desactivar proveedores remotos.
+-   [x] Enviar solo contexto necesario.
+-   [x] Explicar qué información se transmite.
+-   [x] Documentar límites de privacidad de cada proveedor.
+-   [x] No prometer impedir capturas de pantalla o extracción por medios
     externos.
 ## 10.3. Copias de seguridad
  
--   [ ] Crear copia manual.
--   [ ] Crear copia automática configurable.
--   [ ] Cifrar siempre las copias de seguridad almacenadas o transferidas fuera del entorno de ejecución principal.
--   [ ] Permitir seleccionar Historias o copia completa.
--   [ ] Incluir base de datos, archivos y metadatos necesarios.
--   [ ] Verificar integridad.
--   [ ] Mantener política de retención configurable.
--   [ ] Restaurar en instalación limpia.
--   [ ] Documentar recuperación ante fallos.
--   [ ] Probar compatibilidad entre versiones de esquema.
+-   [x] Crear copia manual.
+-   [x] Crear copia automática configurable.
+-   [x] Cifrar siempre las copias de seguridad almacenadas o transferidas fuera del entorno de ejecución principal.
+-   [x] Permitir seleccionar Historias o copia completa.
+-   [x] Incluir base de datos, archivos y metadatos necesarios.
+-   [x] Verificar integridad.
+-   [x] Mantener política de retención configurable.
+-   [x] Restaurar en instalación limpia.
+-   [x] Documentar recuperación ante fallos.
+-   [x] Probar compatibilidad entre versiones de esquema.
 ## 10.4. Exportación y eliminación
  
--   [ ] Exportar Historia.
--   [ ] Exportar manuscritos.
--   [ ] Exportar memoria y fichas en formato legible.
--   [ ] Eliminar datos con confirmación.
--   [ ] Explicar qué se elimina y qué queda en backups.
--   [ ] Permitir restaurar desde copia de seguridad.
+-   [x] Exportar Historia.
+-   [x] Exportar manuscritos.
+-   [x] Exportar memoria y fichas en formato legible.
+-   [x] Eliminar datos con confirmación.
+-   [x] Explicar qué se elimina y qué queda en backups.
+-   [x] Permitir restaurar desde copia de seguridad.
 ## Entregables
  
 -   Controles de privacidad.
@@ -1866,6 +1866,13 @@ Convertir la privacidad por defecto en controles técnicos verificables.
  
 Una copia de seguridad debe poder restaurarse correctamente y los tests
 deben demostrar que las Historias permanecen aisladas.
+
+*(Cumplido: `backend/tests/test_backup_integration.py` crea una Historia, la
+respalda, la elimina, la restaura desde la copia y comprueba que recupera su
+identidad; `backend/tests/test_backup_archive.py` y `test_backup_store.py`
+verifican formato, cifrado, integridad y compatibilidad de versión;
+`backend/tests/test_security.py` verifica las cabeceras de seguridad, la
+política de exposición de red y la redacción de contenido en logs.)*
  
 ------------------------------------------------------------------------
  

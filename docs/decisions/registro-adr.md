@@ -472,3 +472,39 @@ un perfil sobreviva a un refresco de página dentro de la misma conversación, h
 una migración que añada una columna a `conversations` (hoy deliberadamente no existe).
 `docs/architecture/modelo-datos.md` debe reflejar `ai_writing_profiles` como tabla
 nueva de la Control Database.
+
+---
+
+## ADR-0021 — Cabeceras de seguridad HTTP y política de exposición de red
+
+**Estado:** Aceptada (Fase 10)
+
+**Contexto.** La Fase 10 exige convertir la privacidad por defecto en controles
+técnicos verificables. `docs/security/seguridad.md` §4 ya declaraba «cabeceras de
+seguridad mínimas» y que exponer el servicio requería token y TLS, pero ninguna de las
+dos cosas estaba implementada: el backend no añadía cabeceras de seguridad y el arranque
+solo *registraba una advertencia* cuando `OPENBUM_HOST` apuntaba fuera de loopback sin
+autenticación, sin impedir la exposición.
+
+**Decisión.**
+
+1. **Cabeceras de seguridad.** Un `SecurityHeadersMiddleware` aplicado como middleware
+   más externo añade a **toda** respuesta (incluidas las de error):
+   `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+   `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`,
+   `Cross-Origin-Resource-Policy: same-origin` y `Permissions-Policy` restrictiva. La
+   cabecera `Server` se sustituye por `OpenBum` para no revelar la versión del servidor
+   ASGI. Los valores usan `setdefault`, de modo que un endpoint pueda endurecerlos.
+   **No se fija HSTS**: la instancia escucha en loopback sin TLS por defecto y, expuesta
+   detrás de TLS, el proxy inverso es el responsable de añadirlo.
+2. **Política de exposición de red.** `enforce_network_exposure_policy` se ejecuta en el
+   arranque: si `OPENBUM_HOST` no es de loopback y no hay `OPENBUM_OWNER_TOKEN`, el
+   arranque **falla** con `CONFIGURATION_ERROR`; con token, solo advierte de que TLS y la
+   red son responsabilidad del despliegue. Esto materializa el ADR-0010.
+
+**Consecuencias.** Exponer el servicio a la red es ahora una decisión explícita e
+imposible de olvidar por descuido. El frontend (mismo origen en desarrollo) no se ve
+afectado por las cabeceras; `X-Frame-Options: DENY` impide incrustar la aplicación en
+un iframe de terceros. La verificación es automatizada en `backend/tests/test_security.py`,
+de modo que una regresión que elimine una cabecera o relaje la política de arranque
+rompe las pruebas.

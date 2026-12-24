@@ -2,6 +2,20 @@
 
 from __future__ import annotations
 
-from app.database.repositories import ai_profiles, control, conversations, manuscripts, stories
+from app.database.repositories import (
+    ai_profiles,
+    backups,
+    control,
+    conversations,
+    manuscripts,
+    stories,
+)
 
-__all__ = ["ai_profiles", "control", "conversations", "manuscripts", "stories"]
+__all__ = [
+    "ai_profiles",
+    "backups",
+    "control",
+    "conversations",
+    "manuscripts",
+    "stories",
+]

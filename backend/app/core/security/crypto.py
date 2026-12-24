@@ -20,6 +20,8 @@ from app.core.exceptions import ConfigurationError
 _KEY_SIZE = 32
 _NONCE_SIZE = 12
 _VERSION_PREFIX = "v1:"
+#: Cabecera binaria de los blob cifrados (copias de seguridad, Fase 10.3).
+_BYTES_MAGIC = b"OBK1"
 
 
 def _decode_key(value: str) -> bytes:
@@ -94,6 +96,36 @@ class SecretCipher:
             raise ConfigurationError(
                 "No se pudo descifrar el secreto: la clave maestra es incorrecta "
                 "o el dato está corrupto"
+            ) from exc
+
+    def encrypt_bytes(self, data: bytes) -> bytes:
+        """Cifra bytes arbitrarios (p. ej. una copia de seguridad, Fase 10.3).
+
+        Formato binario: ``b"OBK1" + nonce(12) + ciphertext``. AES-256-GCM
+        autentica el contenido: cualquier manipulación o truncamiento se
+        detecta al descifrar (sección 10.3, integridad de las copias).
+        """
+        nonce = os.urandom(_NONCE_SIZE)
+        ciphertext = self._aead.encrypt(nonce, data, None)
+        return _BYTES_MAGIC + nonce + ciphertext
+
+    def decrypt_bytes(self, token: bytes) -> bytes:
+        """Descifra bytes producidos por :meth:`encrypt_bytes`."""
+        if not token.startswith(_BYTES_MAGIC):
+            raise ConfigurationError(
+                "Formato de copia cifrada no soportado",
+                details={"magic_bytes": len(token)},
+            )
+        raw = token[len(_BYTES_MAGIC) :]
+        if len(raw) <= _NONCE_SIZE:
+            raise ConfigurationError("Copia cifrada incompleta")
+        nonce, ciphertext = raw[:_NONCE_SIZE], raw[_NONCE_SIZE:]
+        try:
+            return self._aead.decrypt(nonce, ciphertext, None)
+        except InvalidTag as exc:
+            raise ConfigurationError(
+                "No se pudo descifrar la copia: la clave maestra es incorrecta "
+                "o el contenido está corrupto o manipulado"
             ) from exc
 
 

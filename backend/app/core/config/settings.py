@@ -126,6 +126,19 @@ class Settings(BaseSettings):
     # manda la biblioteca completa, solo lo pertinente.
     attachments_context_max_fragments: int = 3
 
+    # --- Copias de seguridad (Fase 10.3) ----------------------------------
+    # Directorio base del almacén local de copias (adaptador por defecto). No
+    # es una fuente de verdad narrativa: los datos narrativos siguen viviendo
+    # en PostgreSQL; estas copias son artefactos portables y restaurables.
+    backups_local_path: str = "./data/backups"
+    # Cifra siempre las copias antes de escribirlas o transferirlas fuera del
+    # entorno de ejecución principal (sección 10.3). Desactivarlo solo se
+    # admite explícitamente y queda marcado en el propio manifiesto.
+    backups_encrypt: bool = True
+    # Número máximo de copias conservadas por defecto. El valor se usa cuando
+    # la solicitud no indica una retención concreta. 0 = sin límite.
+    backups_retention_default: int = 7
+
     # --- Logging ----------------------------------------------------------
     log_level: str = "INFO"
     log_json: bool = False

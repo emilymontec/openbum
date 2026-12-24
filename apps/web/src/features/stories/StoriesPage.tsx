@@ -121,7 +121,10 @@ export function StoriesPage() {
   async function handleDelete(story: Story) {
     const confirmed = await confirm({
       title: "Eliminar Historia",
-      message: `Se eliminará la Historia «${story.title}» y sus datos narrativos del nodo asignado. Esta acción requiere confirmación explícita y no se puede deshacer desde la interfaz.`,
+      message:
+        `Se eliminará la Historia «${story.title}» y sus datos narrativos del nodo asignado. ` +
+        "Las copias de seguridad ya creadas se conservan y permiten restaurar el contenido desde " +
+        "«Copias de seguridad». Esta acción no se puede deshacer desde la interfaz.",
       confirmLabel: "Eliminar definitivamente",
       danger: true,
     });

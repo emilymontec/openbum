@@ -143,6 +143,8 @@ export function AiModelsPage() {
   }
 
   const connections = connectionsQuery.data?.items ?? [];
+  const remoteConnections = connections.filter((connection) => !connection.is_local);
+  const remoteActive = remoteConnections.filter((connection) => connection.enabled).length;
 
   const columns: Array<Column<ModelConnection>> = [
     {
@@ -263,6 +265,11 @@ export function AiModelsPage() {
       <Notice variant="warning" className="mb-6">
         Antes del primer envío a un proveedor remoto se solicita autorización explícita. Puedes
         desactivar una conexión remota en cualquier momento: dejará de estar disponible para el chat.
+        <span className="mt-1 block font-medium">
+          {remoteConnections.length === 0
+            ? "No hay conexiones remotas registradas: todo permanece en tu entorno."
+            : `${remoteActive} de ${remoteConnections.length} conexión(es) remota(s) activa(s). Solo se envía el contexto necesario y nunca sin autorización.`}
+        </span>
       </Notice>
 
       <h2 className="mb-3 text-lg font-semibold text-zinc-900 dark:text-zinc-50">Conexiones</h2>

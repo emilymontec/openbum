@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import {
+  Archive,
   BookOpen,
   Cpu,
   Database,
@@ -34,6 +35,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/ai", label: "Modelos de IA", icon: Cpu },
   { to: "/nodes", label: "Nodos de almacenamiento", icon: Database },
   { to: "/routing", label: "Enrutamiento", icon: RouteIcon },
+  { to: "/backups", label: "Copias de seguridad", icon: Archive },
   { to: "/settings", label: "Ajustes", icon: Settings },
 ];
 

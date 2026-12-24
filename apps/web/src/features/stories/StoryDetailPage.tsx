@@ -31,6 +31,7 @@ import {
 } from "./hooks";
 import { StoryActivity } from "./StoryActivity";
 import { StoryCharactersSection } from "./StoryCharactersSection";
+import { StoryDataSection } from "./StoryDataSection";
 import { StoryFandomsSection } from "./StoryFandomsSection";
 import { StoryManuscriptSection } from "./StoryManuscriptSection";
 import { StorySettingsForm } from "./StorySettingsForm";
@@ -46,6 +47,7 @@ type TabKey =
   | "manuscript"
   | "attachments"
   | "settings"
+  | "data"
   | "activity";
 
 const TABS: Array<{ key: TabKey; label: string }> = [
@@ -57,6 +59,7 @@ const TABS: Array<{ key: TabKey; label: string }> = [
   { key: "manuscript", label: "Manuscrito" },
   { key: "attachments", label: "Archivos y referencias" },
   { key: "settings", label: "Ajustes" },
+  { key: "data", label: "Datos y privacidad" },
   { key: "activity", label: "Actividad reciente" },
 ];
 
@@ -363,6 +366,10 @@ export function StoryDetailPage() {
 
       {tab === "settings" ? (
         storyId ? <StorySettingsForm storyId={storyId} /> : null
+      ) : null}
+
+      {tab === "data" ? (
+        <StoryDataSection storyId={story.id} storyTitle={story.title} />
       ) : null}
 
       {tab === "activity" ? storyId ? <StoryActivity storyId={storyId} /> : null : null}

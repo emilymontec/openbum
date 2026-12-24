@@ -12,6 +12,7 @@ from app.api.routers import (
     ai,
     assignments,
     attachments,
+    backups,
     conversations,
     detection,
     fandoms,
@@ -40,5 +41,7 @@ api_router.include_router(manuscripts.router)
 api_router.include_router(attachments.router)
 api_router.include_router(attachments.fandom_router)
 api_router.include_router(settings.router)
+api_router.include_router(backups.router)
+api_router.include_router(backups.export_router)
 
 __all__ = ["api_router"]

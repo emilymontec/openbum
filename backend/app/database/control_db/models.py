@@ -35,6 +35,8 @@ __all__ = [
     "AiWritingProfile",
     "AppSetting",
     "AuditLogEntry",
+    "Backup",
+    "BackupSettings",
     "ModelConnection",
     "ModelRegistryEntry",
     "NodeHealthCheck",
@@ -384,5 +386,64 @@ class PromptTemplate(ControlBase):
     context_mode: Mapped[str] = mapped_column(Text, nullable=False, default="none")
     base_request: Mapped[str | None] = mapped_column(Text, nullable=True)
     improved_prompt: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = _updated_at()
+
+
+class Backup(ControlBase):
+    """Metadatos de una copia de seguridad (Fase 10.3).
+
+    Solo guarda metadatos: los bytes del artefacto viven en el almacén de copias
+    (``app.modules.backups.store``) bajo ``storage_key``, nunca dentro de la
+    Control Database. ``story_ids`` es una lista de referencias opacas (la
+    Historia vive en un Storage Node), sin clave foránea. ``payload_sha256`` es
+    el checksum del contenido (integridad); nunca se guarda contenido narrativo
+    ni credenciales aquí.
+    """
+
+    __tablename__ = "backups"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    # full | story
+    scope: Mapped[str] = mapped_column(Text, nullable=False, default="story", index=True)
+    # pending | running | completed | failed
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="pending", index=True)
+    story_ids: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    storage_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+    encrypted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    checksum_alg: Mapped[str] = mapped_column(Text, nullable=False, default="sha256")
+    payload_sha256: Mapped[str | None] = mapped_column(Text, nullable=True)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    file_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    format_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    app_version: Mapped[str | None] = mapped_column(Text, nullable=True)
+    schema_revision: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    retention_keep: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = _created_at()
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class BackupSettings(ControlBase):
+    """Política de copias automáticas, configurable por el operador (Fase 10.3).
+
+    Fila única (singleton lógico, resuelta por el repositorio). La aplicación no
+    incorpora un planificador propio: guarda la política (frecuencia, retención,
+    alcance) y expone su último y próximo disparo; el disparo periódico lo hace
+    un cron/CI externo que invoca el endpoint de copia automática, sin afirmar
+    una programación interna que no existe.
+    """
+
+    __tablename__ = "backup_settings"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    auto_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    interval_hours: Mapped[int] = mapped_column(Integer, nullable=False, default=24)
+    retention: Mapped[int] = mapped_column(Integer, nullable=False, default=7)
+    # full | story
+    scope: Mapped[str] = mapped_column(Text, nullable=False, default="full")
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = _created_at()
     updated_at: Mapped[datetime] = _updated_at()
