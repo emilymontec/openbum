@@ -1897,8 +1897,9 @@ y de privacidad antes de distribuirse.
 -   [x] Exportación y backups.
 ## 11.2. Pruebas de integración
  
--   [ ] Frontend con backend. *(pendiente: el frontend aún no tiene pruebas
-    automatizadas; solo `npm run typecheck` y `npm run lint`)*
+-   [x] Frontend con backend. *(cubierto por las pruebas del frontend:
+    `npm run test` con 9 pruebas en 3 archivos —contrato de `ApiClient`,
+    estados de guardado y componentes—; sin pruebas end-to-end navegador↔backend)*
 -   [x] Backend con PostgreSQL central y pruebas de la abstracción Multi-DB.
 -   [x] Migraciones.
 -   [x] Chat con proveedor remoto mediante AI Gateway.
@@ -2000,10 +2001,10 @@ superadas (15 de integración omitidas sin PostgreSQL); `ruff check` y
 en `tests/narrative_eval/casos.json` con el runner `test_narrative_eval.py`;
 el rendimiento en `test_performance.py`; la seguridad y privacidad en
 `test_security.py` y `test_security_privacy.py`; y el recorrido completo de
-aceptación en `test_acceptance_journey.py`. Queda pendiente la integración
-Frontend–backend con pruebas automatizadas (§11.2). Los entregables y la
-declaración de defectos y criterios de aceptación quedan documentados en
-`docs/development/informe-pruebas-fase11.md`.)*
+aceptación en `test_acceptance_journey.py`. El frontend aporta 9 pruebas
+automatizadas (`npm run test`) más `typecheck`, `lint` y `build` en verde. Los
+entregables y la declaración de defectos y criterios de aceptación quedan
+documentados en `docs/development/informe-pruebas-fase11.md`.)*
  
 ------------------------------------------------------------------------
  

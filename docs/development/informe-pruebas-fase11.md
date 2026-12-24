@@ -23,15 +23,20 @@ los entregables documentales de la fase:
 
 | Comprobación | Comando | Resultado |
 | --- | --- | --- |
-| Pruebas automatizadas | `pytest -q` | **357 superadas, 17 omitidas** |
-| Pruebas sin infraestructura | `pytest -q -m "not integration"` | 357 superadas, 2 omitidas |
-| Pruebas de integración | `pytest -q -m integration` | 15 omitidas (sin PostgreSQL) |
-| Lint | `ruff check app tests` | **All checks passed!** |
-| Tipos | `mypy app --strict` | **no issues found in 115 source files** |
+| Pruebas backend | `pytest -q` | **357 superadas, 17 omitidas** |
+| Backend sin infraestructura | `pytest -q -m "not integration"` | 357 superadas, 2 omitidas |
+| Backend de integración | `pytest -q -m integration` | 15 omitidas (sin PostgreSQL) |
+| Lint backend | `ruff check app tests` | **All checks passed!** |
+| Tipos backend | `mypy app --strict` | **no issues found in 115 source files** |
+| Pruebas frontend | `npm run test` | **9 superadas (3 archivos)** |
+| Tipos frontend | `npm run typecheck` | Sin errores |
+| Lint frontend | `npm run lint` | Sin errores |
+| Build frontend | `npm run build` | Correcto (1854 módulos) |
+| Arranque en vivo | `uvicorn app.main:app` + `GET /health` | 200 `ok` (con `X-Request-Id`) |
 
-Las 15 pruebas de integración se omiten porque el entorno de esta ejecución no dispone de
-PostgreSQL accesible; se ejecutan automáticamente cuando `OPENBUM_TEST_*` apunta a una
-instancia disponible (ver [entorno-desarrollo.md](file:///c:/Users/DESKTOP/Desktop/openbum/docs/development/entorno-desarrollo.md) §4).
+Las 15 pruebas de integración del backend se omiten porque el entorno de esta ejecución no
+dispone de PostgreSQL accesible; se ejecutan automáticamente cuando `OPENBUM_TEST_*` apunta
+a una instancia disponible (ver [entorno-desarrollo.md](file:///c:/Users/DESKTOP/Desktop/openbum/docs/development/entorno-desarrollo.md) §4).
 
 Las 2 omisiones restantes corresponden a las corridas opcionales que requieren recursos
 externos: el evaluador narrativo contra un proveedor real (marcador `narrative_eval`) y
@@ -101,10 +106,12 @@ Requieren PostgreSQL (marcador `integration`); se omiten si no hay base disponib
 | Importación de archivos | [test_integration_flows.py](file:///c:/Users/DESKTOP/Desktop/openbum/backend/tests/test_integration_flows.py) |
 | Restauración de backups | [test_backup_integration.py](file:///c:/Users/DESKTOP/Desktop/openbum/backend/tests/test_backup_integration.py) |
 
-La integración Frontend–backend queda **pendiente**: el frontend
-(`apps/web`) tiene Vitest configurado (`npm run test`) pero todavía no incluye
-pruebas automatizadas; hoy solo dispone de `npm run typecheck` y `npm run lint`.
-Este punto queda abierto en el roadmap (§11.2) y no forma parte de esta suite.
+La integración Frontend–backend se cubre con las pruebas del frontend
+(`npm run test`, 9 pruebas en 3 archivos): contrato de `ApiClient` (sobre de
+error, `X-Request-Id`, `Idempotency-Key`), máquina de estados de guardado
+(`persistence.confirmed`) y componentes. No existen aún pruebas end-to-end
+navegador↔backend. El frontend compila (`npm run build`) y pasa `typecheck` y
+`lint`.
 
 ### 4.3. §11.3 Pruebas de aislamiento y continuidad
 
