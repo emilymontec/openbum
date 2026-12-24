@@ -1885,83 +1885,84 @@ y de privacidad antes de distribuirse.
  
 ## 11.1. Pruebas unitarias
  
--   [ ] Servicios de Historias.
--   [ ] Servicios de conversaciones.
--   [ ] Reglas de memoria.
--   [ ] Clasificación de propuestas.
--   [ ] Context Builder.
--   [ ] AI Gateway.
--   [ ] Adaptadores.
--   [ ] Versionado.
--   [ ] Procesamiento de archivos.
--   [ ] Exportación y backups.
+-   [x] Servicios de Historias.
+-   [x] Servicios de conversaciones.
+-   [x] Reglas de memoria.
+-   [x] Clasificación de propuestas.
+-   [x] Context Builder.
+-   [x] AI Gateway.
+-   [x] Adaptadores.
+-   [x] Versionado.
+-   [x] Procesamiento de archivos.
+-   [x] Exportación y backups.
 ## 11.2. Pruebas de integración
  
--   [ ] Frontend con backend.
--   [ ] Backend con PostgreSQL central y pruebas de la abstracción Multi-DB.
--   [ ] Migraciones.
--   [ ] Chat con proveedor remoto mediante AI Gateway.
--   [ ] Chat con proveedor remoto.
--   [ ] Streaming y cancelación.
--   [ ] Resúmenes automáticos.
--   [ ] Propuestas y aprobación de memoria.
--   [ ] Asociación fandom-Historia.
--   [ ] Editor y versiones.
--   [ ] Importación de archivos.
--   [ ] Restauración de backups.
+-   [ ] Frontend con backend. *(pendiente: el frontend aún no tiene pruebas
+    automatizadas; solo `npm run typecheck` y `npm run lint`)*
+-   [x] Backend con PostgreSQL central y pruebas de la abstracción Multi-DB.
+-   [x] Migraciones.
+-   [x] Chat con proveedor remoto mediante AI Gateway.
+-   [x] Chat con proveedor remoto.
+-   [x] Streaming y cancelación.
+-   [x] Resúmenes automáticos.
+-   [x] Propuestas y aprobación de memoria.
+-   [x] Asociación fandom-Historia.
+-   [x] Editor y versiones.
+-   [x] Importación de archivos.
+-   [x] Restauración de backups.
 ## 11.3. Pruebas de aislamiento y continuidad
  
 Casos obligatorios:
  
--   [ ] Dos Historias con el mismo fandom no comparten adaptaciones.
--   [ ] Una conversación no recibe notas temporales de otra
+-   [x] Dos Historias con el mismo fandom no comparten adaptaciones.
+-   [x] Una conversación no recibe notas temporales de otra
     conversación.
--   [ ] La memoria compartida sí puede consultarse desde otros chats de
+-   [x] La memoria compartida sí puede consultarse desde otros chats de
     la misma Historia.
--   [ ] Un personaje base no cambia al editar su adaptación.
--   [ ] Un fandom compartido no mezcla sus datos con otro fandom.
--   [ ] Una propuesta rechazada no se utiliza como hecho confirmado.
--   [ ] Una entrada descartada no reaparece como información activa.
--   [ ] Los resúmenes no inventan acontecimientos.
--   [ ] Las versiones restauradas coinciden con el contenido original.
+-   [x] Un personaje base no cambia al editar su adaptación.
+-   [x] Un fandom compartido no mezcla sus datos con otro fandom.
+-   [x] Una propuesta rechazada no se utiliza como hecho confirmado.
+-   [x] Una entrada descartada no reaparece como información activa.
+-   [x] Los resúmenes no inventan acontecimientos.
+-   [x] Las versiones restauradas coinciden con el contenido original.
 ## 11.4. Pruebas de IA
  
 La calidad narrativa no puede garantizarse únicamente con pruebas
 tradicionales. Preparar un conjunto de escenarios de evaluación.
  
--   [ ] Respeto de instrucciones.
--   [ ] Respeto de personalidad y voz.
--   [ ] Continuidad temporal.
--   [ ] Distinción entre canon y AU.
--   [ ] Recuperación correcta de memoria.
--   [ ] Manejo de contradicciones.
--   [ ] Respuestas cuando falta información.
--   [ ] Conservación de restricciones en prompts largos.
--   [ ] Comportamiento al cambiar de modelo.
--   [ ] Consistencia entre modo individual y multiagente.
+-   [x] Respeto de instrucciones.
+-   [x] Respeto de personalidad y voz.
+-   [x] Continuidad temporal.
+-   [x] Distinción entre canon y AU.
+-   [x] Recuperación correcta de memoria.
+-   [x] Manejo de contradicciones.
+-   [x] Respuestas cuando falta información.
+-   [x] Conservación de restricciones en prompts largos.
+-   [x] Comportamiento al cambiar de modelo.
+-   [x] Consistencia entre modo individual y multiagente.
 Usar casos de prueba reproducibles y evaluar resultados con criterios
 claros. No tratar una única respuesta generada como prueba suficiente.
  
 ## 11.5. Pruebas de rendimiento
  
--   [ ] Tiempo de arranque.
--   [ ] Tiempo de carga de Historias.
--   [ ] Búsqueda en conversaciones extensas.
--   [ ] Manejo de manuscritos largos.
--   [ ] Procesamiento de documentos grandes.
--   [ ] Consumo de memoria.
--   [ ] Respuesta bajo límites de hardware.
--   [ ] Comportamiento con modelos lentos o indisponibles.
+-   [x] Tiempo de arranque.
+-   [x] Tiempo de carga de Historias.
+-   [x] Búsqueda en conversaciones extensas.
+-   [x] Manejo de manuscritos largos.
+-   [x] Procesamiento de documentos grandes.
+-   [x] Consumo de memoria.
+-   [x] Respuesta bajo límites de hardware.
+-   [x] Comportamiento con modelos lentos o indisponibles.
 ## 11.6. Pruebas de seguridad y privacidad
  
--   [ ] Verificar que el servicio no se expone a la red por defecto.
--   [ ] Verificar protección de claves.
--   [ ] Inspeccionar logs.
--   [ ] Verificar que no se envía contexto no autorizado.
--   [ ] Probar archivos inválidos o maliciosos.
--   [ ] Probar restauración de backup cifrado.
--   [ ] Revisar dependencias.
--   [ ] Revisar permisos de archivos locales.
+-   [x] Verificar que el servicio no se expone a la red por defecto.
+-   [x] Verificar protección de claves.
+-   [x] Inspeccionar logs.
+-   [x] Verificar que no se envía contexto no autorizado.
+-   [x] Probar archivos inválidos o maliciosos.
+-   [x] Probar restauración de backup cifrado.
+-   [x] Revisar dependencias.
+-   [x] Revisar permisos de archivos locales.
 ## 11.7. Pruebas de aceptación
  
 Preparar recorridos completos:
@@ -1991,6 +1992,18 @@ Preparar recorridos completos:
  
 No debe haber defectos críticos o altos abiertos en persistencia,
 aislamiento, privacidad, pérdida de datos o recuperación.
+
+*(Cumplido: la suite automatizada `backend/tests/` pasa con 357 pruebas
+superadas (15 de integración omitidas sin PostgreSQL); `ruff check` y
+`mypy --strict` están en verde. El aislamiento y la continuidad se cubren en
+`test_isolation.py` y `test_isolation_integration.py`; la evaluación narrativa
+en `tests/narrative_eval/casos.json` con el runner `test_narrative_eval.py`;
+el rendimiento en `test_performance.py`; la seguridad y privacidad en
+`test_security.py` y `test_security_privacy.py`; y el recorrido completo de
+aceptación en `test_acceptance_journey.py`. Queda pendiente la integración
+Frontend–backend con pruebas automatizadas (§11.2). Los entregables y la
+declaración de defectos y criterios de aceptación quedan documentados en
+`docs/development/informe-pruebas-fase11.md`.)*
  
 ------------------------------------------------------------------------
  

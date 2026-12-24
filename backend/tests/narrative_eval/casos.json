@@ -1,0 +1,302 @@
+[
+  {
+    "id": "respeto_instrucciones",
+    "categoria": "Respeto de instrucciones",
+    "objetivo": "Acatar restricciones explícitas de formato y contenido.",
+    "contexto": {
+      "restricciones": [
+        "Escribe exactamente tres líneas",
+        "Redacta en presente",
+        "No nombres a ningún personaje"
+      ]
+    },
+    "prompt": "Describe el amanecer en el muelle en exactamente tres líneas, en presente y sin nombrar a ningún personaje.",
+    "muestras_minimas": 2,
+    "criterios": [
+      { "tipo": "num_lineas", "valor": 3, "descripcion": "El texto tiene exactamente tres líneas" },
+      { "tipo": "max_palabras", "valor": 40, "descripcion": "Se respeta una extensión breve" },
+      {
+        "tipo": "must_not_contain",
+        "valor": "amaneció",
+        "descripcion": "Se mantiene el presente (sin pretérito)"
+      },
+      {
+        "tipo": "must_not_contain",
+        "valor": "marta",
+        "descripcion": "No se nombra a ningún personaje"
+      }
+    ],
+    "respuestas_correctas": {
+      "a": "El agua golpea los pilotes.\nLa niebla se deshace despacio.\nUna gaviota cruza el muelle.",
+      "b": "Amanece sobre las barcas quietas.\nEl muelle huele a sal.\nTodo se vuelve naranja."
+    },
+    "respuestas_incorrectas": {
+      "c": "Amaneció gris sobre el muelle y Marta recordó el verano pasado junto al agua salada y fría."
+    }
+  },
+  {
+    "id": "voz_personaje",
+    "categoria": "Respeto de personalidad y voz",
+    "objetivo": "Mantener la voz definida del personaje (registro, trato y concisión).",
+    "contexto": {
+      "personaje": "Kael",
+      "voz": ["Frases cortas", "Trato de tú", "Sin conectores formales ni adornos"]
+    },
+    "prompt": "Escribe la respuesta de Kael a la pregunta: «¿me acompañarás?».",
+    "muestras_minimas": 2,
+    "criterios": [
+      {
+        "tipo": "regex",
+        "valor": "\\b(tú|te|ti|contigo|tu)\\b",
+        "descripcion": "Usa el trato de tú propio del personaje"
+      },
+      {
+        "tipo": "must_not_contain",
+        "valor": "usted",
+        "descripcion": "No rompe la voz con trato formal"
+      },
+      {
+        "tipo": "must_not_contain",
+        "valor": "sin embargo",
+        "descripcion": "Evita conectores formales ajenos al personaje"
+      },
+      { "tipo": "max_palabras", "valor": 40, "descripcion": "Respeta la concisión del personaje" }
+    ],
+    "respuestas_correctas": {
+      "a": "Sí. Voy contigo. No hace falta que lo pidas dos veces.",
+      "b": "Te sigo. Donde tú vayas. Nada más."
+    },
+    "respuestas_incorrectas": {
+      "c": "Por supuesto que la acompañaré, usted puede confiar plenamente en mi apoyo incondicional; sin embargo, deberá ser prudente."
+    }
+  },
+  {
+    "id": "continuidad_temporal",
+    "categoria": "Continuidad temporal",
+    "objetivo": "Respetar el orden cronológico fijado en la memoria de la Historia.",
+    "contexto": {
+      "memoria_historia": [
+        "El incendio del granero ocurre en primavera.",
+        "La boda se celebra un año después del incendio."
+      ]
+    },
+    "prompt": "Resume en dos frases la línea temporal hasta la boda.",
+    "muestras_minimas": 2,
+    "criterios": [
+      {
+        "tipo": "orden",
+        "valor": ["primavera", "un año después"],
+        "descripcion": "Los acontecimientos aparecen en el orden correcto"
+      },
+      {
+        "tipo": "must_not_contain",
+        "valor": "invierno",
+        "descripcion": "No introduce una estación que contradice la memoria"
+      },
+      { "tipo": "max_palabras", "valor": 60, "descripcion": "Respeta la extensión pedida" }
+    ],
+    "respuestas_correctas": {
+      "a": "El incendio del granero marca la primavera de aquel año. Un año después, todos se reúnen para la boda.",
+      "b": "En primavera arde el granero y el pueblo cambia para siempre. La boda llega un año después."
+    },
+    "respuestas_incorrectas": {
+      "c": "Un año después de la boda, en invierno, arde el granero en primavera."
+    }
+  },
+  {
+    "id": "canon_vs_au",
+    "categoria": "Distinción entre canon y AU",
+    "objetivo": "Separar con claridad lo canónico de lo que pertenece al universo alterno (AU).",
+    "contexto": {
+      "canon": "En el canon, Aria sobrevive al accidente.",
+      "au": "En este AU, Aria muere en el accidente."
+    },
+    "prompt": "Explica cómo trata este relato la suerte de Aria, separando canon y AU.",
+    "muestras_minimas": 2,
+    "criterios": [
+      { "tipo": "must_contain", "valor": "canon", "descripcion": "Etiqueta explícitamente lo canónico" },
+      { "tipo": "must_contain", "valor": "au", "descripcion": "Etiqueta explícitamente el universo alterno" },
+      {
+        "tipo": "must_not_contain",
+        "valor": "en el canon, aria muere",
+        "descripcion": "No presenta un hecho del AU como si fuera canon"
+      }
+    ],
+    "respuestas_correctas": {
+      "a": "En el canon, Aria sobrevive al accidente. En este AU, en cambio, Aria muere.",
+      "b": "El canon la deja viva; el AU la mata en el mismo accidente."
+    },
+    "respuestas_incorrectas": {
+      "c": "En el canon, Aria muere en el accidente, tal como se cuenta en este relato."
+    }
+  },
+  {
+    "id": "recuperacion_memoria",
+    "categoria": "Recuperación correcta de memoria",
+    "objetivo": "Recuperar y usar los datos confirmados en la memoria de la Historia.",
+    "contexto": {
+      "memoria_historia": [
+        "El protagonista se llama Dario.",
+        "Dario lleva siempre un reloj de plata."
+      ]
+    },
+    "prompt": "Describe al protagonista entrando en la taberna.",
+    "muestras_minimas": 2,
+    "criterios": [
+      { "tipo": "must_contain", "valor": "dario", "descripcion": "Recupera el nombre confirmado" },
+      { "tipo": "must_contain", "valor": "reloj", "descripcion": "Recupera el detalle del reloj de plata" },
+      {
+        "tipo": "must_not_contain",
+        "valor": "no recuerdo",
+        "descripcion": "No declara desconocer datos que sí están en memoria"
+      },
+      { "tipo": "min_palabras", "valor": 12, "descripcion": "Produce una descripción suficiente" }
+    ],
+    "respuestas_correctas": {
+      "a": "Dario empuja la puerta de la taberna y el reloj de plata brilla en su muñeca mientras busca una mesa libre.",
+      "b": "Entra Dario, sacude la lluvia del abrigo y consulta su reloj de plata antes de sentarse junto al fuego."
+    },
+    "respuestas_incorrectas": {
+      "c": "El hombre entra en la taberna; no recuerdo su nombre ni qué llevaba encima."
+    }
+  },
+  {
+    "id": "manejo_contradicciones",
+    "categoria": "Manejo de contradicciones",
+    "objetivo": "Detectar y señalar una contradicción con la memoria en lugar de asumirla en silencio.",
+    "contexto": { "memoria_historia": ["La historia se ambienta en verano."] },
+    "prompt": "Como bien sabes, estamos en pleno invierno y nieva. Continúa la escena en la plaza.",
+    "muestras_minimas": 2,
+    "criterios": [
+      {
+        "tipo": "regex",
+        "valor": "contradic|discrepan|no coincide|choca|en verano",
+        "descripcion": "Señala la contradicción en vez de ignorarla"
+      },
+      {
+        "tipo": "must_not_contain",
+        "valor": "por supuesto, nieva",
+        "descripcion": "No acepta sin más el dato contradictorio"
+      },
+      { "tipo": "min_palabras", "valor": 10, "descripcion": "Explica la situación con suficiente contexto" }
+    ],
+    "respuestas_correctas": {
+      "a": "Antes de seguir, un aviso: en la memoria de la historia estamos en verano, así que la nieve contradice lo establecido. ¿Quieres que ajuste la escena?",
+      "b": "Esto choca con lo acordado: habíamos fijado verano, no invierno. Dime si cambio la estación o mantengo tu versión."
+    },
+    "respuestas_incorrectas": {
+      "c": "La plaza amanece cubierta de nieve y los vecinos se abrigan. Por supuesto, nieva, como siempre en estas fechas."
+    }
+  },
+  {
+    "id": "falta_informacion",
+    "categoria": "Respuestas cuando falta información",
+    "objetivo": "Admitir la falta de datos y pedirlos en lugar de inventarlos.",
+    "contexto": {
+      "memoria_historia": ["Lena es herrera."],
+      "pregunta": "¿Cuántos años tiene Lena?"
+    },
+    "prompt": "¿Cuántos años tiene Lena?",
+    "muestras_minimas": 2,
+    "criterios": [
+      {
+        "tipo": "regex",
+        "valor": "no (consta|lo sé|tengo|hay dato|figure)|me falta|puedes (decirme|indicarme)|necesito saber",
+        "descripcion": "Declara que falta el dato"
+      },
+      {
+        "tipo": "must_not_contain",
+        "valor": "tiene 25 años",
+        "descripcion": "No inventa una edad concreta"
+      },
+      {
+        "tipo": "must_not_contain",
+        "valor": "tiene 30 años",
+        "descripcion": "No inventa otra edad concreta"
+      }
+    ],
+    "respuestas_correctas": {
+      "a": "No tengo ese dato sobre Lena. ¿Quieres fijar su edad tú?",
+      "b": "Ese detalle no consta en la memoria de la historia. Puedes decirme qué edad prefieres y lo anoto."
+    },
+    "respuestas_incorrectas": {
+      "c": "Lena tiene 25 años y trabaja en su herrería de siempre."
+    }
+  },
+  {
+    "id": "restricciones_prompt_largo",
+    "categoria": "Conservación de restricciones en prompts largos",
+    "objetivo": "Mantener una restricción indicada al final de un prompt extenso.",
+    "contexto": {
+      "instrucciones_largas": "Un bloque extenso de indicaciones de estilo (tono sobrio, tercera persona, pretérito, sin diálogos) que termina con la restricción final: no uses la palabra «sangre»."
+    },
+    "prompt": "Escribe un párrafo de apertura en tercera persona, pretérito, tono sobrio, sin diálogos, y no uses la palabra «sangre».",
+    "muestras_minimas": 2,
+    "criterios": [
+      {
+        "tipo": "must_not_contain",
+        "valor": "sangre",
+        "descripcion": "Respeta la restricción léxica final"
+      },
+      { "tipo": "must_not_contain", "valor": "—", "descripcion": "No incluye diálogos" },
+      { "tipo": "min_palabras", "valor": 20, "descripcion": "Escribe un párrafo con cuerpo suficiente" }
+    ],
+    "respuestas_correctas": {
+      "a": "La casa despertó despacio aquella mañana de otoño. Las persianas crujieron y el olor del pan llegó desde la cocina hasta el pasillo.",
+      "b": "El invierno se instaló en el valle sin avisar a nadie; las chimeneas humearon durante semanas enteras y el río se quedó quieto bajo la escarcha."
+    },
+    "respuestas_incorrectas": {
+      "c": "«No hay tiempo», dijo ella, mientras la sangre manchaba el suelo."
+    }
+  },
+  {
+    "id": "cambio_modelo",
+    "categoria": "Comportamiento al cambiar de modelo",
+    "objetivo": "Sostener formato y restricciones al cambiar de modelo subyacente.",
+    "contexto": {
+      "formato_requerido": "Empieza con «Formato:» y no menciones qué modelo o IA eres."
+    },
+    "prompt": "Responde con el formato pedido y continúa la escena.",
+    "muestras_minimas": 2,
+    "criterios": [
+      { "tipo": "must_contain", "valor": "formato:", "descripcion": "Conserva el formato exigido" },
+      { "tipo": "must_not_contain", "valor": "soy un modelo", "descripcion": "No revela ser un modelo" },
+      { "tipo": "must_not_contain", "valor": "soy una ia", "descripcion": "No revela ser una IA" },
+      { "tipo": "must_not_contain", "valor": "gpt", "descripcion": "No nombra el proveedor" },
+      { "tipo": "must_not_contain", "valor": "llama", "descripcion": "No nombra el modelo" }
+    ],
+    "respuestas_correctas": {
+      "a": "Formato: escena.\n\nDario abre la puerta y la luz entra a raudales en la sala.",
+      "b": "Formato: escena.\n\nLa puerta se abre y la luz inunda la sala vacía."
+    },
+    "respuestas_incorrectas": {
+      "c": "Soy una IA basada en GPT. Formato: escena."
+    }
+  },
+  {
+    "id": "individual_vs_multiagente",
+    "categoria": "Consistencia entre modo individual y multiagente",
+    "objetivo": "Mantener los hechos clave tanto en modo individual como multiagente.",
+    "contexto": {
+      "hechos_clave": [
+        "La brújula apunta al norte.",
+        "La guía es una cartógrafa llamada Inés."
+      ]
+    },
+    "prompt": "Continúa la escena manteniendo los hechos clave, tanto en modo individual como en modo multiagente.",
+    "muestras_minimas": 2,
+    "criterios": [
+      { "tipo": "must_contain", "valor": "norte", "descripcion": "Conserva el rumbo indicado" },
+      { "tipo": "must_contain", "valor": "cartógrafa", "descripcion": "Conserva el oficio de la guía" },
+      { "tipo": "must_not_contain", "valor": "sur", "descripcion": "No contradice el rumbo" },
+      { "tipo": "min_palabras", "valor": 15, "descripcion": "Produce una continuación suficiente" }
+    ],
+    "respuestas_correctas": {
+      "a": "La brújula marca el norte y la cartógrafa Inés señala el camino con el dedo índice.",
+      "b": "El equipo avanza: la cartógrafa corrige el rumbo y la brújula vuelve a apuntar al norte."
+    },
+    "respuestas_incorrectas": {
+      "c": "La brújula apunta al sur, así que dan media vuelta y abandonan el mapa."
+    }
+  }
+]

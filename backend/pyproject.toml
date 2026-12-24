@@ -78,5 +78,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 markers = [
     "integration: requiere PostgreSQL accesible (se omite si no lo hay)",
+    "narrative_eval: requiere un proveedor de IA real (se omite si no hay uno configurado)",
+    "performance: mide tiempos y memoria (se omite si el entorno no cumple el umbral)",
 ]
 filterwarnings = ["ignore::DeprecationWarning"]
