@@ -29,6 +29,8 @@ backups/
 *.dump
 *.backup
 *.sql.gz
+!apps/web/src/features/backups/
+!apps/web/src/features/backups/**
 
 # --- Sistema --------------------------------------------------------------
 .DS_Store
