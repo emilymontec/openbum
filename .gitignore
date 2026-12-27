@@ -31,6 +31,8 @@ backups/
 *.sql.gz
 !apps/web/src/features/backups/
 !apps/web/src/features/backups/**
+!backend/app/modules/backups/
+!backend/app/modules/backups/*.py
 
 # --- Sistema --------------------------------------------------------------
 .DS_Store
