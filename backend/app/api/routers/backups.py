@@ -15,10 +15,10 @@ from fastapi import APIRouter, Query
 from fastapi.responses import Response
 
 from app.api.dependencies import (
+    AccountGuard,
     ConfirmationDep,
     ControlSessionDep,
     IdempotencyKeyDep,
-    OwnerGuard,
     PaginationDep,
 )
 from app.api.schemas.backups import (
@@ -36,9 +36,9 @@ from app.database import router as storage_router
 from app.database.repositories import backups as backups_repo
 from app.modules.backups import narrative, readable
 
-router = APIRouter(prefix="/backups", tags=["copias de seguridad"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/backups", tags=["copias de seguridad"], dependencies=[AccountGuard])
 export_router = APIRouter(
-    prefix="/stories/{story_id}", tags=["exportación"], dependencies=[OwnerGuard]
+    prefix="/stories/{story_id}", tags=["exportación"], dependencies=[AccountGuard]
 )
 
 

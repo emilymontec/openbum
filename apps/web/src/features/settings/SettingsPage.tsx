@@ -10,10 +10,12 @@ import { Input } from "@/components/Input";
 import { LoadingState } from "@/components/LoadingState";
 import { PageHeader } from "@/components/PageHeader";
 import { SaveStateIndicator } from "@/components/SaveStateIndicator";
+import { AccountMenu } from "@/features/auth/AccountMenu";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useSaveState } from "@/hooks/useSaveState";
 import { describeApiError, generateRequestId } from "@/services/apiClient";
 import { getSettings, updateSettings } from "@/services/settingsApi";
+import { useAuthStore } from "@/stores/authStore";
 import type { AppSettings, AppSettingsPatch } from "@/types/api";
 import { formatDateTime, parseSettingValue, stringifySettingValue } from "@/utils/format";
 
@@ -49,6 +51,8 @@ export function SettingsPage() {
     queryKey: ["settings"],
     queryFn: getSettings,
   });
+
+  const account = useAuthStore((state) => state.account);
 
   useEffect(() => {
     if (settingsQuery.data) {
@@ -149,6 +153,35 @@ export function SettingsPage() {
           </>
         }
       />
+
+      <section className="mb-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="mb-3 text-sm font-semibold text-zinc-800 dark:text-zinc-100">Cuenta</h2>
+        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-zinc-500 dark:text-zinc-400">Correo electrónico</dt>
+            <dd className="text-zinc-900 dark:text-zinc-100">{account?.email ?? "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-zinc-500 dark:text-zinc-400">Nombre visible</dt>
+            <dd className="text-zinc-900 dark:text-zinc-100">{account?.display_name || "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-zinc-500 dark:text-zinc-400">Cuenta creada</dt>
+            <dd className="text-zinc-900 dark:text-zinc-100">
+              {formatDateTime(account?.created_at)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-zinc-500 dark:text-zinc-400">Último acceso</dt>
+            <dd className="text-zinc-900 dark:text-zinc-100">
+              {formatDateTime(account?.last_login_at)}
+            </dd>
+          </div>
+        </dl>
+        <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <AccountMenu />
+        </div>
+      </section>
 
       {settingsQuery.isPending ? <LoadingState label="Cargando ajustes…" /> : null}
 

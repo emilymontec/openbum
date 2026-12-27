@@ -104,3 +104,36 @@ def storage_client(storage_urls: tuple[str, str]):
     reset_control_database()
     reset_node_engines()
     reset_settings_cache()
+
+
+@pytest.fixture(scope="session")
+def control_client(control_database_url: str):
+    """Cliente que apunta solo a la Control Database de pruebas.
+
+    Reconfigura la aplicación (URL de control, sin auto-migración), aplica las
+    migraciones de la Control Database y devuelve un ``TestClient`` con el ciclo
+    de vida activo. Se usa para las pruebas que solo tocan metadatos e identidad
+    (por ejemplo, el sistema de cuentas) sin necesitar un nodo narrativo; se
+    omiten si no hay PostgreSQL accesible.
+    """
+    from app.core.config import reset_settings_cache
+    from app.database.control_db.session import reset_control_database
+    from app.database.migrations import run_migrations
+    from app.database.nodes.manager import reset_node_engines
+    from app.main import create_app
+    from fastapi.testclient import TestClient
+
+    os.environ["OPENBUM_CONTROL_DATABASE_URL"] = control_database_url
+    os.environ["OPENBUM_AUTO_MIGRATE"] = "false"
+    reset_settings_cache()
+    reset_control_database()
+    reset_node_engines()
+
+    run_migrations("control", control_database_url)
+
+    with TestClient(create_app()) as test_client:
+        yield test_client
+
+    reset_control_database()
+    reset_node_engines()
+    reset_settings_cache()

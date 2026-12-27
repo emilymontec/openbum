@@ -7,10 +7,10 @@ import uuid
 from fastapi import APIRouter, Response, status
 
 from app.api.dependencies import (
+    AccountGuard,
     ConfirmationDep,
     ControlSessionDep,
     IdempotencyKeyDep,
-    OwnerGuard,
     PaginationDep,
 )
 from app.api.schemas.common import Page
@@ -46,7 +46,7 @@ from app.database.registry import (
 )
 from app.database.repositories import control as control_repo
 
-router = APIRouter(prefix="/nodes", tags=["nodos"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/nodes", tags=["nodos"], dependencies=[AccountGuard])
 
 _CONNECTION_FAILURES = {
     ErrorCode.NODE_CONNECTION_ERROR.value,

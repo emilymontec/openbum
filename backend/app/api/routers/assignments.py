@@ -6,14 +6,14 @@ import uuid
 
 from fastapi import APIRouter
 
-from app.api.dependencies import ControlSessionDep, OwnerGuard, PaginationDep
+from app.api.dependencies import AccountGuard, ControlSessionDep, PaginationDep
 from app.api.schemas.common import Page
 from app.api.schemas.routing import StoryAssignmentRead
 from app.api.services.story_service import assignment_read
 from app.core.exceptions import AssignmentNotFoundError
 from app.database.repositories import control as control_repo
 
-router = APIRouter(prefix="/assignments", tags=["asignaciones"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/assignments", tags=["asignaciones"], dependencies=[AccountGuard])
 
 
 @router.get("", response_model=Page[StoryAssignmentRead], summary="Lista asignaciones")

@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión a publicar (por ejemplo, v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Construir y publicar release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Construir el paquete del backend (sdist y wheel)
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+
+      - name: Preparar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Construir el frontend (estáticos)
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Empaquetar los estáticos del frontend
+        run: |
+          cd apps/web/dist
+          zip -r "${GITHUB_WORKSPACE}/openbum-web-${GITHUB_REF_NAME}.zip" .
+
+      - name: Generar checksums (SHA-256)
+        run: |
+          cd "${GITHUB_WORKSPACE}/backend/dist"
+          sha256sum * > "${GITHUB_WORKSPACE}/SHA256SUMS-backend.txt"
+          cd "${GITHUB_WORKSPACE}"
+          sha256sum "openbum-web-${GITHUB_REF_NAME}.zip" >> SHA256SUMS-backend.txt
+
+      - name: Publicar release con artefactos y checksums
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            backend/dist/*
+            openbum-web-*.zip
+            SHA256SUMS-backend.txt

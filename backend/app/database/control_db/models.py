@@ -41,6 +41,8 @@ __all__ = [
     "ModelRegistryEntry",
     "NodeHealthCheck",
     "Owner",
+    "OwnerSession",
+    "PasswordResetToken",
     "PendingOperation",
     "PromptTemplate",
     "RoutingConfig",
@@ -49,6 +51,7 @@ __all__ = [
     "StoryAssignment",
     "StoryAssignmentHistory",
     "StoryCatalogEntry",
+    "UsageCounter",
 ]
 
 
@@ -73,13 +76,93 @@ def _updated_at() -> Mapped[datetime]:
 
 
 class Owner(ControlBase):
-    """Propietario local de la instancia (ADR-0010)."""
+    """Cuenta de usuario de la instancia (ADR-0010, ADR-0022).
+
+    En el despliegue centralizado (Fase 12) esta entidad es la cuenta con la que
+    una persona se registra y accede. ``email`` y ``password_hash`` son nulos en
+    la cuenta de propietario heredada (sin credenciales), que sigue siendo
+    accesible con el token de propietario (``OPENBUM_OWNER_TOKEN``).
+    """
 
     __tablename__ = "owners"
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     display_name: Mapped[str] = mapped_column(Text, nullable=False)
+    #: Correo de la cuenta; nulo en la cuenta de propietario heredada.
+    email: Mapped[str | None] = mapped_column(Text, nullable=True, unique=True)
+    #: Hash de la contraseña (scrypt); nunca la contraseña en claro.
+    password_hash: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_default: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_admin: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    last_login_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = _updated_at()
+
+
+class OwnerSession(ControlBase):
+    """Sesión activa de una cuenta: token opaco con solo su hash almacenado.
+
+    Nunca se guarda el token en claro, únicamente su hash SHA-256 (ADR-0022). El
+    token se presenta en la cabecera ``Authorization: Bearer`` y se resuelve a
+    la cuenta mientras no esté revocado ni caducado.
+    """
+
+    __tablename__ = "owner_sessions"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    owner_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("owners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    user_agent: Mapped[str | None] = mapped_column(Text, nullable=True)
+    client_ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = _created_at()
+
+
+class PasswordResetToken(ControlBase):
+    """Token de un solo uso para restablecer la contraseña de una cuenta."""
+
+    __tablename__ = "password_reset_tokens"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    owner_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("owners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = _created_at()
+
+
+class UsageCounter(ControlBase):
+    """Contador de uso por cuenta, métrica y periodo (cuotas, Fase 12).
+
+    Permite aplicar límites de uso acotados en el tiempo (por defecto, el mes
+    natural) sin almacenar contenido narrativo: solo el recuento agregado.
+    """
+
+    __tablename__ = "usage_counters"
+    __table_args__ = (
+        UniqueConstraint(
+            "owner_id",
+            "metric",
+            "period_key",
+            name="uq_usage_counters_owner_metric_period",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    owner_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("owners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    metric: Mapped[str] = mapped_column(String(64), nullable=False)
+    period_key: Mapped[str] = mapped_column(String(32), nullable=False)
+    count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = _created_at()
     updated_at: Mapped[datetime] = _updated_at()
 

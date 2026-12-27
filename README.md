@@ -6,11 +6,15 @@ conversaciones dentro de cada Historia, sobre un almacenamiento Multi-DB que sep
 los metadatos de infraestructura de los datos narrativos.
 
 - Aplicación **privada**: sin funciones sociales ni de publicación.
+- **Cuentas de usuario**: registro, acceso y recuperación de contraseña por correo;
+  cada cuenta solo ve sus propias Historias.
 - **Sin datos narrativos ni secretos en el navegador**: el estado temporal vive en
   memoria; los datos narrativos residen únicamente en los nodos PostgreSQL
   administrados por el backend.
 - **Confirmación real de guardado**: la interfaz solo muestra «guardado confirmado»
   cuando el backend confirma la persistencia (bloque `persistence.confirmed`).
+
+Versión actual: **1.0.0**. Consulta [CHANGELOG.md](CHANGELOG.md).
 
 ## Arquitectura
 
@@ -90,8 +94,19 @@ y `OPENBUM_TEST_NODE_DATABASE_URL` (ver `.env.example`).
 - `docs/decisions/riesgos-y-supuestos.md` — riesgos y supuestos.
 - `docs/security/seguridad.md` — modelo de seguridad.
 - `docs/development/entorno-desarrollo.md` — entorno y convenciones.
+- `docs/deployment/despliegue-y-release.md` — despliegue, release, actualización y rollback.
+- `docs/user/guia-usuario.md` — guía para la persona usuaria.
+- [CHANGELOG.md](CHANGELOG.md) — notas de versión.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — licencias de terceros.
 - `roadmap.md` — fases y estado.
+
+## Reportar errores y contribuir
+
+- **Errores y sugerencias**: abre un *issue* con la plantilla
+  `.github/ISSUE_TEMPLATE/bug_report.md`. No incluyas datos narrativos ni
+  personales en los reportes públicos.
+- **Contribuir al código**: consulta [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licencia
 
-MIT. Consulta [LICENSE](LICENSE).
+MIT. Consulta [LICENSE](LICENSE) y [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

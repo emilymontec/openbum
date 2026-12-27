@@ -17,7 +17,12 @@ from collections.abc import AsyncIterator
 from fastapi import APIRouter
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import ConfirmationDep, ControlSessionDep, OwnerGuard, PaginationDep
+from app.api.dependencies import (
+    AccountGuard,
+    ConfirmationDep,
+    ControlSessionDep,
+    PaginationDep,
+)
 from app.api.schemas.common import Page
 from app.api.schemas.fandoms import (
     CreateFandomCharacterInput,
@@ -66,8 +71,8 @@ from app.database.nodes.models import (
 from app.database.repositories import fandoms as fandoms_repo
 from app.shared.utils import new_uuid, utc_now
 
-router = APIRouter(prefix="/fandoms", tags=["fandoms"], dependencies=[OwnerGuard])
-story_router = APIRouter(prefix="/stories", tags=["personajes"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/fandoms", tags=["fandoms"], dependencies=[AccountGuard])
+story_router = APIRouter(prefix="/stories", tags=["personajes"], dependencies=[AccountGuard])
 
 
 @contextlib.asynccontextmanager

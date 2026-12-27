@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.dependencies import ControlSessionDep, OwnerGuard
+from app.api.dependencies import AccountGuard, ControlSessionDep
 from app.api.schemas.settings import AppSettings, AppSettingsPatch, ScalarValue
 from app.database.repositories import control as control_repo
 
-router = APIRouter(prefix="/settings", tags=["ajustes"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/settings", tags=["ajustes"], dependencies=[AccountGuard])
 
 
 def _as_scalar(value: object) -> ScalarValue:

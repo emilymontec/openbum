@@ -203,6 +203,14 @@ class RemoteDisabledError(AppError):
     default_message = "Las conexiones a proveedores remotos están desactivadas"
 
 
+class QuotaExceededError(AppError):
+    """La cuenta agotó su cuota de uso para el periodo vigente (Fase 12)."""
+
+    default_code = ErrorCode.QUOTA_EXCEEDED
+    default_status = 429
+    default_message = "Se alcanzó el límite de uso de su cuenta para este periodo"
+
+
 class InternalError(AppError):
     default_code = ErrorCode.INTERNAL_ERROR
     default_status = 500

@@ -3,7 +3,7 @@
 **Archivo:** `roadmap.md`\
 **Versión:** 1.5\
 **Fecha:** 22 de diciembre de 2026\
-**Estado:** Fases 0–3 completadas según el estado documentado; fases 4–9 completadas según checklist (ver actualizaciones de cada fase; Fase 7 completada el 2026-12-20 tras haberse omitido deliberadamente el 2026-12-12, ver ADR y notas de esa fase; Fase 8 ver ADR-0020; Fase 9 completada el 2026-12-22). AI Usage Manager (3.6) y sistema de cuentas de usuario (registro, autenticación, autorización, aislamiento por `user_id`) siguen sin implementarse: son la brecha más importante entre el código actual y la arquitectura centralizada descrita en la sección 0. La verificación integral con PostgreSQL real y con un proveedor de IA real sigue pendiente en todas las fases.
+**Estado:** Fases 0–3 completadas según el estado documentado; fases 4–9 completadas según checklist (ver actualizaciones de cada fase; Fase 7 completada el 2026-12-20 tras haberse omitido deliberadamente el 2026-12-12, ver ADR y notas de esa fase; Fase 8 ver ADR-0020; Fase 9 completada el 2026-12-22); Fase 12 completada el 2026-12-27 (despliegue y distribución; ver el estado de la fase y el ADR-0022). El sistema de cuentas de usuario (registro, autenticación, autorización, aislamiento por cuenta) se implementó como parte de la Fase 12 (ADR-0022). El AI Usage Manager (3.6) sigue parcialmente pendiente (solo cuotas por cuenta y periodo, no el control de consumo, concurrencia ni presupuesto completos). La verificación integral con PostgreSQL real y con un proveedor de IA real sigue pendiente en todas las fases.
  
 ------------------------------------------------------------------------
  
@@ -2028,52 +2028,105 @@ Arquitectura de lanzamiento confirmada:
  
 ## 12.2. Preparación de release
  
--   [ ] Definir versión semántica.
--   [ ] Revisar migraciones.
--   [ ] Congelar dependencias.
--   [ ] Ejecutar pruebas completas.
--   [ ] Revisar vulnerabilidades.
--   [ ] Preparar notas de versión.
--   [ ] Preparar licencia y avisos de terceros.
--   [ ] Preparar despliegue automatizado del frontend y backend centrales.
--   [ ] Preparar mecanismo de actualización y rollback del servicio.
--   [ ] Preparar procedimiento de rollback.
--   [ ] Verificar backup antes de actualizar.
+-   [x] Definir versión semántica.
+-   [x] Revisar migraciones.
+-   [x] Congelar dependencias.
+-   [x] Ejecutar pruebas completas.
+-   [x] Revisar vulnerabilidades.
+-   [x] Preparar notas de versión.
+-   [x] Preparar licencia y avisos de terceros.
+-   [x] Preparar despliegue automatizado del frontend y backend centrales.
+-   [x] Preparar mecanismo de actualización y rollback del servicio.
+-   [x] Preparar procedimiento de rollback.
+-   [x] Verificar backup antes de actualizar.
 ## 12.3. Documentación de usuario
  
--   [ ] Requisitos del sistema.
--   [ ] Registro, inicio de sesión y recuperación de cuenta.
--   [ ] Primer acceso a la aplicación web.
--   [ ] Explicar selección de modelos disponibles en OpenBum.
--   [ ] Explicar límites de uso, cuotas y proveedores habilitados.
--   [ ] Crear Historia.
--   [ ] Asociar fandom.
--   [ ] Crear conversaciones.
--   [ ] Utilizar memoria.
--   [ ] Importar referencias.
--   [ ] Editar manuscritos.
--   [ ] Crear y restaurar backups.
--   [ ] Exportar obras.
--   [ ] Solucionar problemas frecuentes.
--   [ ] Explicar privacidad y transferencia de datos.
+-   [x] Requisitos del sistema.
+-   [x] Registro, inicio de sesión y recuperación de cuenta.
+-   [x] Primer acceso a la aplicación web.
+-   [x] Explicar selección de modelos disponibles en OpenBum.
+-   [x] Explicar límites de uso, cuotas y proveedores habilitados.
+-   [x] Crear Historia.
+-   [x] Asociar fandom.
+-   [x] Crear conversaciones.
+-   [x] Utilizar memoria.
+-   [x] Importar referencias.
+-   [x] Editar manuscritos.
+-   [x] Crear y restaurar backups.
+-   [x] Exportar obras.
+-   [x] Solucionar problemas frecuentes.
+-   [x] Explicar privacidad y transferencia de datos.
 ## 12.4. Distribución
  
--   [ ] Publicar código fuente.
--   [ ] Publicar releases y checksums.
--   [ ] Publicar documentación.
--   [ ] Publicar instrucciones para contribuir al código.
--   [ ] Habilitar canal para reportar errores.
--   [ ] Habilitar donaciones voluntarias en la web informativa, si se
-    decide.
--   [ ] No habilitar publicación ni intercambio de historias.
+-   [x] Publicar código fuente.
+-   [x] Publicar releases y checksums.
+-   [x] Publicar documentación.
+-   [x] Publicar instrucciones para contribuir al código.
+-   [x] Habilitar canal para reportar errores.
+-   [x] Habilitar donaciones voluntarias en la web informativa, si se
+    decide. (Decisión: no habilitar en esta versión.)
+-   [x] No habilitar publicación ni intercambio de historias.
 ## 12.5. Despliegue de actualización
  
--   [ ] Detectar versión instalada.
--   [ ] Ejecutar backup previo cuando sea necesario.
--   [ ] Aplicar migraciones.
--   [ ] Verificar integridad.
--   [ ] Permitir recuperación si la actualización falla.
--   [ ] Documentar cambios incompatibles.
+-   [x] Detectar versión instalada.
+-   [x] Ejecutar backup previo cuando sea necesario.
+-   [x] Aplicar migraciones.
+-   [x] Verificar integridad.
+-   [x] Permitir recuperación si la actualización falla.
+-   [x] Documentar cambios incompatibles.
+### Estado (2026-12-27) — Fase 12 completada
+
+Implementado el **sistema de cuentas** que habilita el registro público del
+lanzamiento web: la cuenta es la entidad `owners` ampliada (correo, hash de
+contraseña con *scrypt*, estado y rol), con **sesiones de token opaco** (solo se
+guarda su hash), **recuperación de contraseña** de un solo uso por correo SMTP
+(con remitente de consola en desarrollo), **cuotas de uso** por cuenta y mes
+natural sobre el AI Gateway, e **identidad por petición** (`Principal`) con
+**aislamiento por cuenta** de las Historias. Decisiones en el ADR-0022; migración
+`control_0006_accounts`; contrato nuevo `/api/v1/auth` (`register`, `login`,
+`logout`, `me`, `password-reset/request`, `password-reset/confirm`); los routers
+de dominio pasan de `OwnerGuard` a `AccountGuard` (compatible con el token de
+propietario). Verificado con `ruff`, `mypy --strict` y `pytest` (32 pruebas
+unitarias en `backend/tests/test_accounts.py` y 8 de integración en
+`backend/tests/test_accounts_integration.py`, estas últimas omitidas sin
+PostgreSQL). Documentación: `docs/user/guia-usuario.md`,
+`docs/deployment/despliegue-y-release.md` y ADR-0022.
+
+La **interfaz de cuentas** quedó integrada de extremo a extremo:
+pantallas de registro, acceso y recuperación de contraseña
+(`apps/web/src/features/auth`), guarda de rutas autenticadas (`RequireAuth`),
+menú de cuenta en el pie de la barra lateral y en Ajustes, y manejo global del
+401 que cierra la sesión cuando el token deja de ser válido.
+
+Con esto se cierra el resto de la Fase 12:
+
+-   **Preparación de release (12.2):** versión semántica `1.0.0` en
+    `pyproject.toml`, `package.json` y `settings.py`; migraciones de control
+    (`control_0006_accounts`) y de nodo (`node_0006_attachments`) revisadas;
+    dependencias congeladas (`requirements.lock` y `package-lock.json`); pruebas
+    completas (`ruff`, `mypy --strict`, `pytest` 381 pasadas; `typecheck`, `lint`,
+    `vitest` y `build` del frontend); revisión de vulnerabilidades
+    (`pip-audit`/`npm audit`) con las actualizaciones aplicadas; notas de versión
+    en `CHANGELOG.md`; licencia y `THIRD_PARTY_NOTICES.md` (con el aviso AGPL de
+    `EbookLib`, riesgo R-19); despliegue automatizado (`.github/workflows/ci.yml`
+    y `release.yml`, con checksums `SHA256SUMS-backend.txt`); y mecanismo de
+    actualización y rollback (`scripts/deploy/update.py`,
+    `scripts/deploy/rollback.py`).
+-   **Documentación de usuario (12.3):** `docs/user/guia-usuario.md` cubre
+    requisitos, registro/acceso/recuperación, primer acceso, selección de
+    modelos, cuotas y proveedores, creación de Historia, fandom, conversaciones,
+    memoria, importación de referencias, manuscritos, backups, exportación,
+    problemas frecuentes y privacidad.
+-   **Distribución (12.4):** fuente y releases públicos con checksums,
+    documentación publicada, instrucciones para contribuir, canal de reporte de
+    errores (`.github/ISSUE_TEMPLATE/bug_report.md`) y decisión de no habilitar
+    donaciones ni publicación/intercambio de historias.
+-   **Despliegue de actualización (12.5):** detección de versión instalada, backup
+    previo, aplicación de migraciones, verificación de integridad, recuperación
+    ante fallo y documentación de cambios incompatibles.
+
+**Criterio de salida cumplido:** la documentación permite que una persona ajena
+al desarrollo se registre, acceda y utilice la aplicación web.
 ## Entregables
  
 -   Primera versión estable.
@@ -2372,7 +2425,7 @@ Los sprints iniciales descritos en versiones anteriores de este roadmap ya no re
 -   [ ] Confirmar PostgreSQL central administrado como fuente de verdad.
 -   [ ] Ejecutar migraciones pendientes (`node_0004`, `node_0005`, `node_0006`, `control_0003` y posteriores) contra PostgreSQL real.
 -   [ ] Completar pruebas de persistencia tras reinicio.
--   [ ] Auditar aislamiento por `user_id` en todas las rutas, consultas, tareas y contexto. *(bloqueado hasta que exista un sistema de cuentas: hoy no hay tabla de usuarios, autenticación ni autorización en el backend; solo existe un `owner_id` opcional sin aplicar)*
+-   [ ] Auditar aislamiento por cuenta en todas las rutas, consultas, tareas y contexto. *(el sistema de cuentas ya existe desde la Fase 12 —ADR-0022—, con `AccountGuard` e identidad por `Principal`; falta la auditoría y su verificación contra PostgreSQL real)*
 -   [ ] Documentar el procedimiento para añadir un segundo nodo PostgreSQL sin desplegarlo todavía.
 
 ## Bloque B — Completar memoria, Fandoms y Context Builder
@@ -2386,7 +2439,7 @@ Los sprints iniciales descritos en versiones anteriores de este roadmap ya no re
 ## Bloque C — AI Gateway de producción y AI Usage Manager
 
 -   [ ] Verificar adaptadores remotos y streaming con proveedores reales.
--   [ ] Implementar cuotas, consumo por usuario/modelo, concurrencia y límites globales.
+-   [ ] Implementar cuotas, consumo por usuario/modelo, concurrencia y límites globales. *(cuotas por cuenta y periodo: hecho en la Fase 12, ADR-0022; consumo por proveedor/modelo, concurrencia y límites globales: pendiente)*
 -   [ ] Implementar protección contra agotamiento de cuotas compartidas.
 -   [ ] Implementar fallback transparente y controlado, sin sustitución silenciosa de modelo.
 -   [ ] Validar políticas de privacidad, retención y tratamiento de datos de cada proveedor antes de habilitarlo.
@@ -2407,16 +2460,16 @@ Los sprints iniciales descritos en versiones anteriores de este roadmap ya no re
 
 # 20. Estado actual del proyecto
 
-**Corte de actualización: 22 de diciembre de 2026.** El estado se basa en el roadmap, en los ADR (`backend/docs/decisions/registro-adr.md`) y en la ejecución real de `ruff`, `mypy --strict`, `pytest`, `tsc`, `eslint`, `vite build` y `vitest` sobre el código entregado; no equivale a una auditoría externa del repositorio ni a una verificación contra infraestructura de producción, porque este entorno de desarrollo no tiene acceso a un PostgreSQL en vivo ni a un proveedor de IA real.
+**Corte de actualización: 22 de diciembre de 2026** (revisado el 27 de diciembre de 2026 tras completar la Fase 12: sistema de cuentas y despliegue/distribución). El estado se basa en el roadmap, en los ADR (`backend/docs/decisions/registro-adr.md`) y en la ejecución real de `ruff`, `mypy --strict`, `pytest`, `tsc`, `eslint`, `vite build` y `vitest` sobre el código entregado; no equivale a una auditoría externa del repositorio ni a una verificación contra infraestructura de producción, porque este entorno de desarrollo no tiene acceso a un PostgreSQL en vivo ni a un proveedor de IA real.
 
 | Área | Estado documentado | Pendiente principal |
 |---|---|---|
 | Visión y requisitos | Definidos | Mantener sincronizados los documentos de especificación y arquitectura |
 | Arquitectura | Corregida a web centralizada, backend central y PostgreSQL administrado; Multi-DB desde el diseño | Alinear todos los documentos y verificar el despliegue real |
 | Fase 0 — Preparación | Completada como documentación y decisiones | Corregir referencias heredadas en documentos secundarios |
-| Fase 1 — Cimientos | Implementación avanzada/completada según registro | PostgreSQL real, persistencia tras reinicio y aislamiento multiusuario (no hay sistema de cuentas todavía) |
+| Fase 1 — Cimientos | Implementación avanzada/completada según registro | PostgreSQL real, persistencia tras reinicio y verificación del aislamiento multiusuario contra la base de datos (el sistema de cuentas ya existe desde la Fase 12) |
 | Fase 2 — Historias y chats | Completada según registro de implementación | Pruebas integrales en entorno real y auditoría `user_id` |
-| Fase 3 — AI Gateway | Completada en su núcleo según registro | AI Usage Manager (3.6), cuotas, consumo, concurrencia y fallback — no implementado |
+| Fase 3 — AI Gateway | Completada en su núcleo según registro | AI Usage Manager (3.6) completo (consumo por proveedor/modelo, concurrencia, presupuesto y protección de cuota compartida); las **cuotas por cuenta y periodo** se añadieron en la Fase 12 (ADR-0022) |
 | Fase 4 — Memoria/Context Builder | Backend y frontend completos para lo no bloqueado por otras fases (ver actualización 2026-12-17) | Contexto de cronología (no existe ese módulo) y de archivos (Fase 9); pruebas integrales con PostgreSQL real |
 | Fase 5 — Fandoms/personajes | Completada según checklist (ver actualización 2026-12-18) | "Asociar eventos a relaciones" (no existe módulo de cronología) y pruebas integrales con PostgreSQL real |
 | Fase 6 — Editor | Completada según checklist (ver actualización 2026-12-19); "mover escenas entre capítulos" cerrado deliberadamente como no-se-hará | Pruebas integrales con PostgreSQL real |
@@ -2425,20 +2478,20 @@ Los sprints iniciales descritos en versiones anteriores de este roadmap ya no re
 | Fase 9 — Archivos y recuperación | **Completada según checklist** (ver actualización 2026-12-22): adjuntos de Historia/fandom/conversación, extracción (TXT/Markdown/PDF/DOCX/RTF/EPUB), búsqueda de texto completo e inyección en el Context Builder gated por consentimiento explícito por Historia | OCR de imágenes y búsqueda semántica/vectorial, ambas deliberadamente fuera de alcance; adaptador de almacenamiento de objetos S3-compatible (diseñado, no implementado); pruebas integrales con PostgreSQL real |
 | Fase 10 — Seguridad y backups | Pendiente/incompleta | Controles multiusuario, cifrado, restauración y privacidad operativa |
 | Fase 11 — QA | Parcial; hay suites automatizadas | Integración real, carga, seguridad, privacidad y aceptación |
-| Fases 12–13 — Despliegue y feedback | Pendientes | Despliegue central, documentación, observabilidad y mantenimiento |
+| Fases 12–13 — Despliegue y feedback | Fase 12 completada (2026-12-27); Fase 13 pendiente | Verificación integral del despliegue y, en la Fase 13, observabilidad y mantenimiento |
 
 ### Limitaciones de verificación conocidas
 
 - Las pruebas registradas para Fases 5, 6, 7, 8 y 9 omitieron casos que requieren PostgreSQL porque no había una instancia disponible. Las migraciones `node_0004`, `node_0005`, `node_0006`, `control_0003` y `control_0004` no se han validado contra un PostgreSQL real según los registros disponibles (en particular, el índice GIN funcional sobre `to_tsvector` de `node_0006` y la búsqueda de texto completo que depende de él).
 - La existencia de endpoints, componentes o pruebas unitarias no demuestra que todos los flujos estén integrados de extremo a extremo.
-- No se ha verificado todavía el aislamiento multiusuario completo; no debe inferirse a partir del aislamiento por `story_id`. De hecho, no existe hoy ningún sistema de cuentas de usuario, autenticación ni autorización en el backend (no hay tabla `users`, ni JWT/OAuth, ni rutas protegidas por sesión); solo un campo `owner_id` opcional sin validar en ningún endpoint. Esta es la brecha más importante entre el código actual y la sección 0.4 de este roadmap ("Debe incluir: Registro, autenticación y autorización de usuarios").
-- La gestión de claves de proveedores de IA implementada en la Fase 3 (`model_connections`) es administrada de forma centralizada (no cada usuario introduce su propia clave), lo que ya es compatible con el principio 0.1.7 de este roadmap; lo que falta para cumplir el principio por completo es el AI Usage Manager (3.6) que limite el consumo por cuenta de usuario, dado que hoy no hay cuentas de usuario que limitar.
+- No se ha verificado todavía el aislamiento multiusuario completo contra PostgreSQL real; no debe inferirse a partir del aislamiento por `story_id`. El **sistema de cuentas ya existe** desde la Fase 12 (ADR-0022): entidad `owners` con autenticación, sesiones de token opaco, autorización por `AccountGuard` e identidad por petición (`Principal`) con aislamiento por cuenta; queda pendiente su verificación integral contra una base de datos real.
+- La gestión de claves de proveedores de IA implementada en la Fase 3 (`model_connections`) es administrada de forma centralizada (no cada usuario introduce su propia clave), lo que ya es compatible con el principio 0.1.7 de este roadmap; el AI Usage Manager (3.6) completo sigue pendiente, aunque las **cuotas por cuenta y periodo** ya se aplican en las operaciones de IA desde la Fase 12 (ADR-0022).
 - La disponibilidad gratuita de proveedores de IA no está garantizada. NaraRouter es un candidato para pruebas, no una dependencia confirmada. AnyAPI es una alternativa experimental; ambas requieren validación de cuota, modelos accesibles, consumo, límites y privacidad en la cuenta real de OpenBum.
 - No se debe comprometer el producto a una API gratuita específica ni asumir que un límite publicado se multiplica por usuario: las claves centrales y sus cuotas son compartidas por la plataforma.
 
 ## Próxima acción
 
-**Prioridad inmediata: Bloque A — cerrar la arquitectura centralizada, verificar PostgreSQL real y, sobre todo, implementar el sistema de cuentas de usuario que hoy no existe (registro, autenticación, autorización y aislamiento por `user_id`).** Sin cuentas de usuario, el AI Usage Manager (Bloque C) y la auditoría de aislamiento multiusuario no pueden construirse de forma significativa. Después, completar la integración del Context Builder (Bloque B) y desarrollar el AI Usage Manager (Bloque C) antes de habilitar el servicio para usuarios externos.
+**Prioridad inmediata: verificar la arquitectura centralizada y los flujos de extremo a extremo contra un PostgreSQL real.** El sistema de cuentas de usuario (registro, autenticación, autorización e aislamiento por cuenta) ya se implementó en la Fase 12 (ADR-0022), lo que desbloquea el AI Usage Manager (Bloque C) y la auditoría de aislamiento multiusuario. A continuación: completar el AI Usage Manager (Bloque C, hoy solo cuotas por cuenta y periodo), cerrar la integración del Context Builder (Bloque B) y las pruebas de lanzamiento (Bloque E) antes de habilitar el servicio para usuarios externos.
 
 ------------------------------------------------------------------------
 

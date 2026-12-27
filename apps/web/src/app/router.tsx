@@ -3,6 +3,12 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { EmptyState } from "@/components/EmptyState";
 import { AppLayout } from "@/layouts/AppLayout";
 import { AiModelsPage } from "@/features/ai/AiModelsPage";
+import { AuthLayout } from "@/features/auth/AuthLayout";
+import { ForgotPasswordPage } from "@/features/auth/ForgotPasswordPage";
+import { LoginPage } from "@/features/auth/LoginPage";
+import { RegisterPage } from "@/features/auth/RegisterPage";
+import { RequireAuth } from "@/features/auth/RequireAuth";
+import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
 import { BackupsPage } from "@/features/backups/BackupsPage";
 import { DetectionPage } from "@/features/detection/DetectionPage";
 import { FandomDetailPage } from "@/features/fandoms/FandomDetailPage";
@@ -25,7 +31,20 @@ function NotFoundPage() {
 export function AppRouter() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+      </Route>
+
+      <Route
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
         <Route index element={<Navigate to="/stories" replace />} />
         <Route path="/stories" element={<StoriesPage />} />
         <Route path="/stories/:storyId" element={<StoryDetailPage />} />

@@ -14,7 +14,12 @@ from collections.abc import AsyncIterator
 from fastapi import APIRouter
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import ConfirmationDep, ControlSessionDep, OwnerGuard, PaginationDep
+from app.api.dependencies import (
+    AccountGuard,
+    ConfirmationDep,
+    ControlSessionDep,
+    PaginationDep,
+)
 from app.api.schemas.common import Page
 from app.api.schemas.memory import (
     ApproveMemoryEntryInput,
@@ -40,7 +45,7 @@ from app.modules.ai.gateway import get_gateway
 from app.shared.types import PersistenceInfo
 from app.shared.utils import new_uuid, utc_now
 
-router = APIRouter(prefix="/stories", tags=["memoria"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/stories", tags=["memoria"], dependencies=[AccountGuard])
 
 
 @contextlib.asynccontextmanager

@@ -25,7 +25,7 @@
 
 | Residencia | Entidades |
 | --- | --- |
-| Control Database | `owners`, `storage_nodes`, `node_health_checks`, `story_catalog`, `story_assignments`, `schema_versions`, `pending_operations`, `backup_records`, `sync_records`, `routing_config`, `app_settings`, `model_connections`, `model_registry`, `ai_profiles` (globales), `prompt_templates`, `audit_log` |
+| Control Database | `owners`, `owner_sessions`, `password_reset_tokens`, `usage_counters`, `storage_nodes`, `node_health_checks`, `story_catalog`, `story_assignments`, `schema_versions`, `pending_operations`, `backup_records`, `sync_records`, `routing_config`, `app_settings`, `model_connections`, `model_registry`, `ai_profiles` (globales), `prompt_templates`, `audit_log` |
 | Storage Node (narrativo) | `stories`, `story_settings`, `story_characters`, `story_relationships`, `story_fandoms`, `universe_rules`, `locations`, `timeline_events`, `conversations`, `messages`, `conversation_notes`, `books`, `chapters`, `scenes`, `text_versions`, `memory_entries`, `memory_sources`, `memory_links`, `memory_proposals`, `attachments`, `attachment_extractions`, `ai_sessions`, `prompt_sessions`, `prompt_versions`, `ai_profile_overrides` |
 | Residencia por definir (Fase 5, ADR-0011) | `fandoms`, `fandom_sources`, `fandom_characters`, `fandom_relationships` |
 
@@ -41,12 +41,27 @@
 > ADR-0020 para la justificación completa de esta divergencia respecto al diagrama de
 > abajo.
 
+> **Nota (Fase 12, ADR-0022):** con el sistema de cuentas, `owners` deja de ser una fila
+> de identidad única y pasa a ser la **cuenta** de usuario: gana `email` (único,
+> normalizado a minúsculas), `password_hash` (*scrypt*, nunca en claro), `is_active`,
+> `is_admin` y `last_login_at`. Se añaden tres tablas en la Control Database:
+> `owner_sessions` (sesiones de token opaco; solo se guarda el hash SHA-256 del token,
+> con `expires_at`, `user_agent`, `client_ip` y `revoked_at`),
+> `password_reset_tokens` (enlaces de recuperación de un solo uso, con caducidad y
+> `used_at`) y `usage_counters` (cuotas de uso por `owner_id`, `metric` y `period_key`,
+> con `count` y unicidad `(owner_id, metric, period_key)`). El modo de propietario por
+> token (ADR-0010) se representa como un principal con `owner_id` nulo y `is_admin`
+> verdadero, sin fila en `owners`. Ver el diagrama de abajo.
+
 ## 3. Control Database — diagrama entidad-relación
 
 ```mermaid
 erDiagram
     OWNERS ||--o{ STORY_CATALOG : "posee"
     OWNERS ||--o{ STORAGE_NODES : "registra"
+    OWNERS ||--o{ OWNER_SESSIONS : "inicia"
+    OWNERS ||--o{ PASSWORD_RESET_TOKENS : "solicita"
+    OWNERS ||--o{ USAGE_COUNTERS : "acumula"
 
     STORAGE_NODES ||--o{ NODE_HEALTH_CHECKS : "genera"
     STORAGE_NODES ||--o{ SCHEMA_VERSIONS : "registra"
@@ -62,7 +77,39 @@ erDiagram
     OWNERS {
         uuid id PK
         text display_name
+        text email
+        text password_hash
+        bool is_active
+        bool is_admin
+        timestamptz last_login_at
         bool is_default
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    OWNER_SESSIONS {
+        uuid id PK
+        uuid owner_id FK
+        text token_hash
+        timestamptz expires_at
+        text user_agent
+        text client_ip
+        timestamptz revoked_at
+        timestamptz created_at
+    }
+    PASSWORD_RESET_TOKENS {
+        uuid id PK
+        uuid owner_id FK
+        text token_hash
+        timestamptz expires_at
+        timestamptz used_at
+        timestamptz created_at
+    }
+    USAGE_COUNTERS {
+        uuid id PK
+        uuid owner_id FK
+        text metric
+        text period_key
+        int count
         timestamptz created_at
         timestamptz updated_at
     }

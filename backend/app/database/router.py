@@ -21,7 +21,9 @@ from app.core.exceptions import (
     AssignmentNotFoundError,
     NodeUnavailableError,
     NoNodeAvailableError,
+    NotFoundError,
 )
+from app.core.security.principal import get_current_principal
 from app.database.control_db.models import StorageNode
 from app.database.nodes.manager import open_node_session as _open_manager_session
 from app.database.nodes.manager import resolve_node_connection
@@ -139,7 +141,18 @@ async def select_node_for_story(
 async def resolve_story_connection(
     session: AsyncSession, story_id: uuid.UUID
 ) -> tuple[StorageNode, NodeConnection]:
-    """Devuelve el nodo y la conexión donde vive una Historia."""
+    """Devuelve el nodo y la conexión donde vive una Historia.
+
+    Aplica el aislamiento por cuenta (Fase 12): si la petición está limitada a
+    una cuenta, una Historia de otra cuenta se trata como inexistente.
+    """
+    principal = get_current_principal()
+    if principal is not None and principal.owner_id is not None:
+        entry = await control_repo.get_catalog_entry(session, story_id)
+        if entry is None or entry.owner_id != principal.owner_id:
+            raise NotFoundError(
+                "La Historia indicada no existe", details={"story_id": str(story_id)}
+            )
     assignment = await control_repo.get_assignment(session, story_id)
     if assignment is None:
         raise AssignmentNotFoundError(

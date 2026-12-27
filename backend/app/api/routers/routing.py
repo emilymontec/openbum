@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.dependencies import ControlSessionDep, OwnerGuard
+from app.api.dependencies import AccountGuard, ControlSessionDep
 from app.api.schemas.routing import (
     PlacementCandidate,
     PlacementPreview,
@@ -19,7 +19,7 @@ from app.database.control_db.models import RoutingConfig as RoutingConfigModel
 from app.database.placement.policies import SUPPORTED_POLICIES
 from app.database.repositories import control as control_repo
 
-router = APIRouter(tags=["enrutamiento"], dependencies=[OwnerGuard])
+router = APIRouter(tags=["enrutamiento"], dependencies=[AccountGuard])
 
 
 async def _load_or_create_config(session: ControlSessionDep) -> RoutingConfigModel:

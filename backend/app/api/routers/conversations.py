@@ -16,9 +16,9 @@ from fastapi import APIRouter, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import (
+    AccountGuard,
     ConfirmationDep,
     ControlSessionDep,
-    OwnerGuard,
     PaginationDep,
 )
 from app.api.schemas.common import Page
@@ -44,7 +44,7 @@ from app.database.repositories import conversations as conversations_repo
 from app.shared.types import PersistenceInfo
 from app.shared.utils import utc_now
 
-router = APIRouter(prefix="/stories", tags=["conversaciones"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/stories", tags=["conversaciones"], dependencies=[AccountGuard])
 
 _ARCHIVED = "archived"
 _ACTIVE = "active"

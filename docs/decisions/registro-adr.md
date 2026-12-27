@@ -508,3 +508,65 @@ afectado por las cabeceras; `X-Frame-Options: DENY` impide incrustar la aplicaci
 un iframe de terceros. La verificación es automatizada en `backend/tests/test_security.py`,
 de modo que una regresión que elimine una cabecera o relaje la política de arranque
 rompe las pruebas.
+
+---
+
+## ADR-0022 — Cuentas de usuario: identidad ampliada de `owners`, sesiones con token opaco y cuotas
+
+**Estado:** Aceptada (Fase 12)
+
+**Contexto.** El primer lanzamiento es una aplicación web centralizada con registro
+público (Fase 12.1). Hasta la Fase 11 la única credencial era el token de propietario
+local (ADR-0010): un único secreto compartido, sin usuarios individuales, sin sesiones y
+sin forma de limitar el consumo por persona. La Fase 12.2/12.3 exige «registro, inicio de
+sesión y recuperación de cuenta» y «límites de uso, cuotas», y el aislamiento por cuenta
+de las Historias que ya se introdujo de forma preparatoria en el catálogo
+(`StoryCatalogEntry.owner_id`, ADR-0018).
+
+**Decisión.**
+
+1. **La cuenta es la entidad `owners` ampliada.** No se crea una tabla de identidad
+   nueva: `owners` gana `email` (único, normalizado a minúsculas), `password_hash`,
+   `is_active`, `is_admin` y `last_login_at`. Se conserva así la FK ya existente
+   `StoryCatalogEntry.owner_id` y el modo de propietario por token, que se modela como un
+   `owner_id` nulo con `is_admin=True`.
+2. **Contraseñas con scrypt de la biblioteca estándar.** Se guardan solo como
+   `scrypt$<n>$<r>$<p>$<salt_b64>$<hash_b64>` (`hashlib.scrypt`, `n=2**14`,
+   `r=8`, `p=1`). No se añade dependencia externa para el hash y nunca se registra ni
+   devuelve la contraseña en claro.
+3. **Sesiones con token opaco.** El token se genera con `secrets.token_urlsafe(32)` y se
+   entrega una sola vez al cliente. En la Control Database (`owner_sessions`) se guarda
+   únicamente su hash SHA-256, junto con `expires_at`, `user_agent`, `client_ip` y
+   `revoked_at`. Una fuga de la base no permite reutilizar sesiones ni enlaces.
+4. **Recuperación de cuenta de un solo uso.** `password_reset_tokens` guarda también solo
+   el hash del token, con caducidad (`auth_reset_token_ttl_minutes`). El enlace con el
+   token embebido viaja por correo a través de una abstracción de transporte
+   (`EmailSender`: SMTP con STARTTLS opcional o registro en el log en desarrollo). La
+   solicitud nunca revela si la cuenta existe ni si el correo se pudo enviar.
+5. **Cuotas de uso por cuenta y periodo.** `usage_counters` acumula el consumo por
+   `(owner_id, metric, period_key)`, con periodo = mes natural (`%Y-%m`) y métrica
+   `ai_requests`. La dependencia `require_ai_quota` cuenta y limita las operaciones
+   facturables (hoy `POST /ai/chat`, `POST /ai/orchestrate` y `POST /ai/tools/run`) y
+   responde `429 QUOTA_EXCEEDED` al superar el límite. Las cuotas están desactivadas por
+   defecto (`quota_enabled=False`).
+6. **Identidad por petición e aislamiento por cuenta.** Un `ContextVar` publica el
+   `Principal` (owner_id, is_admin, vía account|owner_token|anonymous) resuelto en
+   `require_account`. El aislamiento se aplica en la **capa de datos**: el listado del
+   catálogo filtra por `owner_id` y `resolve_story_connection` trata la Historia de otra
+   cuenta como inexistente (404). `owner_id=None` (propietario por token o modo abierto
+   local) no filtra, preservando ADR-0010.
+7. **Guardia compatible `AccountGuard`.** Los routers de dominio pasan de `OwnerGuard` a
+   `AccountGuard`, que sigue aceptando el token de propietario cuando
+   `OPENBUM_OWNER_TOKEN` está definido: el modo privado heredado no se rompe.
+
+**Consecuencias.** El sistema pasa de una credencial compartida a cuentas por usuario sin
+renunciar al modo de propietario local. Toda cuenta nueva aísla sus Historias desde el
+primer momento y el consumo de IA puede acotarse por periodo. Requiere una migración de la
+Control Database (columnas de `owners` y las tablas `owner_sessions`,
+`password_reset_tokens` y `usage_counters`), variables de configuración `OPENBUM_*`
+(cuentas, sesiones, SMTP y cuotas) y una nueva sección de contrato (`/auth`). La
+protección se verifica en `backend/tests/test_accounts.py` (lógica pura) y
+`backend/tests/test_accounts_integration.py` (extremo a extremo contra PostgreSQL).
+`docs/architecture/modelo-datos.md` debe reflejar las tablas nuevas, y la guía de usuario
+(`docs/user/`) y la de despliegue de la Fase 12 deben documentar el flujo de registro y
+recuperación.

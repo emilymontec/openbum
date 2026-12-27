@@ -48,6 +48,7 @@ class ErrorCode(str, Enum):
 
     # Límites de la solicitud
     PAYLOAD_TOO_LARGE = "PAYLOAD_TOO_LARGE"
+    QUOTA_EXCEEDED = "QUOTA_EXCEEDED"
 
     # Configuración e internos
     CONFIGURATION_ERROR = "CONFIGURATION_ERROR"

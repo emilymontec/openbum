@@ -8,6 +8,8 @@ from app.database.control_db.models import (
     AuditLogEntry,
     NodeHealthCheck,
     Owner,
+    OwnerSession,
+    PasswordResetToken,
     PendingOperation,
     RoutingConfig,
     SchemaVersion,
@@ -15,6 +17,7 @@ from app.database.control_db.models import (
     StoryAssignment,
     StoryAssignmentHistory,
     StoryCatalogEntry,
+    UsageCounter,
 )
 
 __all__ = [
@@ -23,6 +26,8 @@ __all__ = [
     "ControlBase",
     "NodeHealthCheck",
     "Owner",
+    "OwnerSession",
+    "PasswordResetToken",
     "PendingOperation",
     "RoutingConfig",
     "SchemaVersion",
@@ -30,4 +35,5 @@ __all__ = [
     "StoryAssignment",
     "StoryAssignmentHistory",
     "StoryCatalogEntry",
+    "UsageCounter",
 ]

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.dependencies import ControlSessionDep, OwnerGuard
+from app.api.dependencies import AccountGuard, ControlSessionDep, PrincipalDep
 from app.api.schemas.detection import (
     ConfigProposal,
     ConfigProposalRequest,
@@ -22,7 +22,7 @@ from app.api.schemas.detection import (
 from app.api.services import detection_service
 from app.database.repositories import control as control_repo
 
-router = APIRouter(prefix="/detection", tags=["detección"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/detection", tags=["detección"], dependencies=[AccountGuard])
 
 #: Número máximo de Historias comparadas en cada análisis.
 _CANDIDATE_LIMIT = 200
@@ -34,12 +34,13 @@ _CANDIDATE_LIMIT = 200
     summary="Analiza el texto y recomienda una Historia",
 )
 async def analyze_endpoint(
-    payload: DetectionRequest, session: ControlSessionDep
+    payload: DetectionRequest, session: ControlSessionDep, principal: PrincipalDep
 ) -> DetectionResult:
     """Compara el texto con las Historias activas y propone una acción."""
     entries, _ = await control_repo.list_catalog_entries(
         session,
         status="active",
+        owner_id=principal.owner_id,
         limit=_CANDIDATE_LIMIT,
         offset=0,
         sort="-updated_at",

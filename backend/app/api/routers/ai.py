@@ -18,11 +18,12 @@ from fastapi import APIRouter, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import (
+    AccountGuard,
     ConfirmationDep,
     ControlSessionDep,
     IdempotencyKeyDep,
-    OwnerGuard,
     PaginationDep,
+    QuotaGuard,
 )
 from app.api.schemas.ai import (
     AiWritingProfileCreate,
@@ -75,7 +76,7 @@ from app.shared.utils import utc_now
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/ai", tags=["IA"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/ai", tags=["IA"], dependencies=[AccountGuard])
 
 
 @contextlib.asynccontextmanager
@@ -452,7 +453,12 @@ async def delete_writing_profile_endpoint(
 # ---------------------------------------------------------------------------
 
 
-@router.post("/chat", response_model=ChatResponse, summary="Conversa con un modelo")
+@router.post(
+    "/chat",
+    response_model=ChatResponse,
+    summary="Conversa con un modelo",
+    dependencies=[QuotaGuard],
+)
 async def chat_endpoint(payload: ChatInput, session: ControlSessionDep) -> ChatResponse:
     """Envía un mensaje a un modelo y persiste la respuesta en la conversación.
 
@@ -651,6 +657,7 @@ async def chat_endpoint(payload: ChatInput, session: ControlSessionDep) -> ChatR
     "/orchestrate",
     response_model=OrchestrateResponse,
     summary="Orquesta razonamiento, escritura y revisión sobre la misma solicitud",
+    dependencies=[QuotaGuard],
 )
 async def orchestrate_endpoint(
     payload: OrchestrateInput, session: ControlSessionDep
@@ -930,6 +937,7 @@ async def list_narrative_tools_endpoint() -> list[NarrativeToolRead]:
     "/tools/run",
     response_model=NarrativeToolRunResponse,
     summary="Ejecuta una herramienta narrativa sobre una conversación",
+    dependencies=[QuotaGuard],
 )
 async def run_narrative_tool_endpoint(
     payload: NarrativeToolRunInput, session: ControlSessionDep

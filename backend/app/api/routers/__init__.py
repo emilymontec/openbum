@@ -12,6 +12,7 @@ from app.api.routers import (
     ai,
     assignments,
     attachments,
+    auth,
     backups,
     conversations,
     detection,
@@ -27,6 +28,7 @@ from app.api.routers import (
 
 api_router = APIRouter()
 api_router.include_router(health.router)
+api_router.include_router(auth.router)
 api_router.include_router(nodes.router)
 api_router.include_router(routing.router)
 api_router.include_router(assignments.router)

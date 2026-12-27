@@ -19,6 +19,7 @@ import logo from "@/assets/openbum-logo.png";
 import { Badge } from "@/components/Badge";
 import { IconButton } from "@/components/IconButton";
 import { useConnectionMonitor, useConnectionStatus } from "@/hooks/useConnectionStatus";
+import { AccountMenu } from "@/features/auth/AccountMenu";
 import { cn } from "@/utils/cn";
 import { useUiStore } from "@/stores/uiStore";
 
@@ -116,8 +117,9 @@ export function AppLayout() {
           </ul>
         </nav>
 
-        <div className="mt-8 space-y-2 border-t border-zinc-200 pt-4 text-xs leading-relaxed text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
-          <p>
+        <div className="mt-8 space-y-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <AccountMenu />
+          <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-500">
             Los datos narrativos no se almacenan en el navegador: viven únicamente en los nodos
             PostgreSQL configurados.
           </p>

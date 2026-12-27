@@ -66,6 +66,7 @@ Todas las respuestas de error comparten estructura:
 | 403 | `REMOTE_CONSENT_REQUIRED` | Falta autorización explícita para enviar a un proveedor remoto |
 | 403 | `REMOTE_DISABLED` | Las conexiones a proveedores remotos están desactivadas |
 | 413 | `PAYLOAD_TOO_LARGE` | El cuerpo de la solicitud supera `OPENBUM_MAX_REQUEST_BODY_BYTES` |
+| 429 | `QUOTA_EXCEEDED` | La cuenta agotó su cuota de uso del periodo (Fase 12) |
 | 500 | `INTERNAL_ERROR` | Error inesperado (sin trazas internas) |
 
 ## 3. Sistema
@@ -550,3 +551,80 @@ disponible, el error se devuelve normalizado y el mensaje del usuario permanece
 guardado. Antes del primer envío a un proveedor remoto se exige consentimiento
 (`REMOTE_CONSENT_REQUIRED`); si las conexiones remotas están desactivadas se devuelve
 `REMOTE_DISABLED`.
+
+## 11. Cuentas y sesiones
+
+Identidad por usuario (Fase 12, ADR-0022). El registro y la recuperación no exigen
+credencial previa; el resto sí. Las contraseñas solo viajan en la solicitud (nunca se
+devuelven) y los tokens son opacos: se entregan una sola vez y en la base solo se guarda
+su hash.
+
+### `POST /api/v1/auth/register`
+Crea una cuenta y abre su primera sesión. Cuerpo:
+```json
+{ "email": "ana@example.com", "password": "…", "display_name": "Ana" }
+```
+`display_name` es opcional. Respuesta `201` (**`SessionRead`**):
+```json
+{
+  "token": "…", "token_type": "Bearer", "expires_in_hours": 720,
+  "account": {
+    "id": "…", "email": "ana@example.com", "display_name": "Ana",
+    "is_admin": false, "is_active": true,
+    "created_at": "2026-12-27T10:00:00Z", "last_login_at": "2026-12-27T10:00:00Z"
+  }
+}
+```
+Contraseña corta → `400 VALIDATION_ERROR`; correo ya registrado → `409 DUPLICATE_RESOURCE`;
+registro desactivado (`OPENBUM_ACCOUNTS_ENABLED=false`) → `403 FORBIDDEN`.
+
+### `POST /api/v1/auth/login`
+Valida credenciales y devuelve un `SessionRead` (`200`). Cuerpo:
+```json
+{ "email": "ana@example.com", "password": "…" }
+```
+Credenciales inválidas → `401 UNAUTHENTICATED` (sin distinguir correo inexistente de
+contraseña incorrecta); cuenta desactivada → `403 FORBIDDEN`.
+
+### `POST /api/v1/auth/logout`
+Revoca la sesión del token presentado. Idempotente. Respuesta `200`:
+```json
+{ "status": "ok" }
+```
+
+### `GET /api/v1/auth/me`
+Devuelve la cuenta de la sesión activa (**`AccountRead`**). Con el token de propietario
+(ADR-0010, sin cuenta asociada) devuelve una vista de administración (`display_name`
+`"Propietario"`, `is_admin: true`, sin correo ni fechas). Token inválido o caducado →
+`401 UNAUTHENTICATED`.
+
+### `POST /api/v1/auth/password-reset/request`
+Solicita un enlace de recuperación. Cuerpo:
+```json
+{ "email": "ana@example.com" }
+```
+Respuesta `200 { "status": "ok" }` **siempre**, exista o no la cuenta (no revela el
+estado). El enlace (`{OPENBUM_FRONTEND_BASE_URL}/recuperar?token=…`) se envía por SMTP;
+sin SMTP configurado, se registra en el log (solo desarrollo).
+
+### `POST /api/v1/auth/password-reset/confirm`
+Restablece la contraseña con un token de recuperación válido. Cuerpo:
+```json
+{ "token": "…", "new_password": "…" }
+```
+Respuesta `200 { "status": "ok" }`. El token es de **un solo uso** y caduca según
+`OPENBUM_AUTH_RESET_TOKEN_TTL_MINUTES`. Token inválido, usado o caducado → `401
+UNAUTHENTICATED`; contraseña corta → `400 VALIDATION_ERROR`.
+
+### Cuotas de uso
+Las operaciones facturables del AI Gateway (`POST /api/v1/ai/chat`, `POST
+/api/v1/ai/orchestrate` y `POST /api/v1/ai/tools/run`) cuentan contra la cuota de la
+cuenta activa cuando `OPENBUM_QUOTA_ENABLED=true`. Al superar
+`OPENBUM_QUOTA_AI_REQUESTS_PER_PERIOD` en el mes natural responden `429 QUOTA_EXCEEDED`
+con `details.metric`, `details.period` y `details.limit`. Las peticiones sin cuenta
+(token de propietario o modo abierto local) no consumen cuota.
+
+### Aislamiento por cuenta
+Una sesión de cuenta solo ve sus propias Historias: el listado del catálogo filtra por
+cuenta y una Historia de otra cuenta responde `404 NOT_FOUND`. El token de propietario y
+el modo abierto local (sin credencial y sin `OPENBUM_OWNER_TOKEN`) no filtran.

@@ -14,7 +14,7 @@ from fastapi import APIRouter, Query
 from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import ConfirmationDep, ControlSessionDep, OwnerGuard
+from app.api.dependencies import AccountGuard, ConfirmationDep, ControlSessionDep
 from app.api.schemas.manuscripts import (
     BookRead,
     ChapterRead,
@@ -43,7 +43,7 @@ from app.database.repositories import stories as stories_repo
 from app.shared.utils import new_uuid, utc_now
 
 router = APIRouter(
-    prefix="/stories/{story_id}/manuscript", tags=["manuscrito"], dependencies=[OwnerGuard]
+    prefix="/stories/{story_id}/manuscript", tags=["manuscrito"], dependencies=[AccountGuard]
 )
 
 

@@ -108,6 +108,17 @@ export function getAuthToken(): string | null {
   return authToken;
 }
 
+let unauthorizedHandler: (() => void) | null = null;
+
+/**
+ * Registra el manejador global de sesión caducada. Se invoca cuando una
+ * petición (distinta de las de `/auth`) responde `401`, para cerrar la sesión
+ * local y devolver al usuario al acceso.
+ */
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
 function buildQuery(query?: Record<string, QueryValue>): string {
   if (!query) {
     return "";
@@ -453,6 +464,9 @@ export class ApiClient {
       const code = envelope?.error.code ?? `HTTP_${response.status}`;
       const message =
         envelope?.error.message ?? `La API respondió con el código HTTP ${response.status}.`;
+      if (response.status === 401 && !path.startsWith("/auth/")) {
+        unauthorizedHandler?.();
+      }
       throw new ApiError({
         code,
         message,

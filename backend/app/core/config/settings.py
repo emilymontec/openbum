@@ -31,7 +31,7 @@ class Settings(BaseSettings):
 
     # --- Aplicación -------------------------------------------------------
     app_name: str = "OpenBum"
-    version: str = "0.1.0"
+    version: str = "1.0.0"
     environment: Literal["development", "test", "production"] = "development"
     debug: bool = False
     api_prefix: str = "/api/v1"
@@ -49,6 +49,37 @@ class Settings(BaseSettings):
     secret_key: str = ""
     # Token del propietario local. Vacío = autenticación desactivada.
     owner_token: str = ""
+
+    # --- Cuentas y sesiones (Fase 12) -------------------------------------
+    # Habilita el registro y el acceso mediante cuentas. Cuando está activo y
+    # no hay token de propietario, la API exige una cuenta. Se puede desactivar
+    # para mantener el modo privado heredado (solo token de propietario).
+    accounts_enabled: bool = True
+    # Duración de una sesión (token opaco en la Control Database) en horas.
+    auth_session_ttl_hours: int = 720
+    # Validez del enlace de recuperación de cuenta, en minutos.
+    auth_reset_token_ttl_minutes: int = 30
+    # Longitud mínima de la contraseña aceptada en el registro.
+    auth_min_password_length: int = 8
+    # URL base del frontend, usada para construir el enlace de recuperación.
+    frontend_base_url: str = "http://127.0.0.1:5173"
+
+    # --- Correo saliente (SMTP) para recuperación de cuenta (Fase 12) ------
+    # Si ``smtp_host`` está vacío, los correos se registran en el log (modo de
+    # desarrollo) en lugar de enviarse; nunca se silencian sin dejar rastro.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_use_tls: bool = True
+    smtp_from: str = "no-reply@openbum.local"
+
+    # --- Cuotas de uso (Fase 12) ------------------------------------------
+    # Activa el control de cuotas por cuenta sobre las operaciones facturables
+    # (hoy: solicitudes al AI Gateway). Desactivado por defecto.
+    quota_enabled: bool = False
+    # Máximo de solicitudes al AI Gateway por cuenta y periodo (mes natural).
+    quota_ai_requests_per_period: int = 1000
 
     # --- Control Database -------------------------------------------------
     control_database_url: str = (
@@ -157,6 +188,11 @@ class Settings(BaseSettings):
     def docs_enabled(self) -> bool:
         """La documentación interactiva se desactiva en producción."""
         return self.environment != "production"
+
+    @property
+    def smtp_enabled(self) -> bool:
+        """El envío real por SMTP solo está activo si hay un servidor configurado."""
+        return bool(self.smtp_host.strip())
 
     def redacted_control_database_url(self) -> str:
         """DSN de la Control Database sin credenciales, apto para logs."""

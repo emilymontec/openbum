@@ -86,12 +86,19 @@ async def list_catalog_entries(
     status: str | None = None,
     node_id: uuid.UUID | None = None,
     query: str | None = None,
+    owner_id: uuid.UUID | None = None,
     limit: int = 50,
     offset: int = 0,
     sort: str | None = None,
 ) -> tuple[list[StoryCatalogEntry], int]:
-    """Lista Historias del catálogo con filtros opcionales."""
+    """Lista Historias del catálogo con filtros opcionales.
+
+    ``owner_id`` limita el resultado a las Historias de una cuenta (Fase 12);
+    ``None`` no filtra (propietario por token o modo abierto local).
+    """
     statement = select(StoryCatalogEntry)
+    if owner_id is not None:
+        statement = statement.where(StoryCatalogEntry.owner_id == owner_id)
     if node_id is not None:
         statement = statement.join(
             StoryAssignment, StoryAssignment.story_id == StoryCatalogEntry.story_id

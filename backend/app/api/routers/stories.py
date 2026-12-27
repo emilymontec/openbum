@@ -13,11 +13,12 @@ import uuid
 from fastapi import APIRouter, Response, status
 
 from app.api.dependencies import (
+    AccountGuard,
     ConfirmationDep,
     ControlSessionDep,
     IdempotencyKeyDep,
-    OwnerGuard,
     PaginationDep,
+    PrincipalDep,
 )
 from app.api.schemas.common import Page
 from app.api.schemas.story import (
@@ -48,7 +49,7 @@ from app.database.transactions import (
 from app.shared.types import PersistenceInfo
 from app.shared.utils import new_uuid, utc_now
 
-router = APIRouter(prefix="/stories", tags=["historias"], dependencies=[OwnerGuard])
+router = APIRouter(prefix="/stories", tags=["historias"], dependencies=[AccountGuard])
 
 _ARCHIVED = "archived"
 _ACTIVE = "active"
@@ -80,6 +81,7 @@ async def _placement_policy(session: ControlSessionDep) -> tuple[str, dict[str, 
 async def list_stories_endpoint(
     session: ControlSessionDep,
     pagination: PaginationDep,
+    principal: PrincipalDep,
     status_filter: str | None = None,
     node_id: uuid.UUID | None = None,
     q: str | None = None,
@@ -91,6 +93,7 @@ async def list_stories_endpoint(
         status=status_filter,
         node_id=node_id,
         query=q,
+        owner_id=principal.owner_id,
         limit=pagination.limit,
         offset=pagination.offset,
         sort=sort,
@@ -111,6 +114,7 @@ async def create_story_endpoint(
     payload: CreateStoryInput,
     session: ControlSessionDep,
     idempotency_key: IdempotencyKeyDep,
+    principal: PrincipalDep,
 ) -> CreateStoryResponse:
     """Crea una Historia, resuelve su nodo y confirma la persistencia."""
     existing = await control_repo.get_catalog_by_idempotency_key(session, idempotency_key)
@@ -178,6 +182,7 @@ async def create_story_endpoint(
 
     entry = StoryCatalogEntry(
         story_id=story_id,
+        owner_id=principal.owner_id,
         title=payload.title,
         status=_ACTIVE,
         language=payload.language,

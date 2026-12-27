@@ -30,6 +30,7 @@ Escala: Probabilidad (A alta / M media / B baja) · Impacto (A alto / M medio / 
 | R-16 | Ejecución de instrucciones maliciosas halladas en documentos importados | M | M | El contenido importado es datos, nunca instrucciones de sistema; saneado y aislamiento | 9, 10 |
 | R-17 | Pérdida de la clave maestra de cifrado | B | A | Documentación explícita, procedimiento de respaldo de la clave fuera de la base de datos | 1, 10 |
 | R-18 | Alcance excesivo y retrasos | M | M | Construcción por fases con criterios de salida verificables | Transversal |
+| R-19 | Dependencia copyleft fuerte (EbookLib, AGPL-3.0-or-later) incompatible con la distribución MIT | M | A | Documentada en `THIRD_PARTY_NOTICES.md`; evaluar sustitución del exportador EPUB o decisión de licencia antes de distribuir públicamente | 12 |
 
 ## 2. Supuestos
 
@@ -54,4 +55,4 @@ Escala: Probabilidad (A alta / M media / B baja) · Impacto (A alto / M medio / 
 | P-04 | Política de retención por defecto de backups | 10 |
 | P-05 | Empaquetado de escritorio | 12 |
 | P-06 | Búsqueda semántica (pgvector) como mejora | 9 (posterior) |
-| P-07 | Licencia definitiva si se decide reciprocidad (ADR-0015) | Antes del lanzamiento |
+| P-07 | Licencia definitiva si se decide reciprocidad (ADR-0015); revisar la incompatibilidad de EbookLib (AGPL-3.0-or-later, R-19) antes de distribuir | Antes del lanzamiento |
